@@ -325,7 +325,7 @@ function homeView(){
   const c = cardById(p.classicCardId), sp = cardById(p.specialCardId);
   const slides = [
     `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Ta cible doit être scannée après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
-    ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel center"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
+    ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel special center"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
   ];
   return `<div class="top"><div><div class="brand">Killer Party</div><h1>${esc(p.nickname||p.name)}</h1></div><div class="pill">${p.points||0} pt(s)</div></div>
     <div class="deck" id="deck" data-index="0"><div class="deck-track" id="deck-track">${slides.join('')}</div></div>
@@ -368,7 +368,12 @@ function adminView(){
     const status=c.status==='available'?'Disponible':c.status==='assigned'?'Attribuée':c.status==='completed'?'Accomplie':'Retirée';
     const holder=c.holderId&&S.roster[c.holderId]?S.roster[c.holderId].name:'';
     const target=c.type==='classic'?(S.roster[c.targetId]?.name|| (c.targetMode==='random'?'Aléatoire':'À définir')):c.targetMode==='all'?'Tout le monde':`${(c.targetIds||[]).length} personne(s)`;
-    return `<div class="rowitem"><div class="rowhead"><strong>${esc(c.title)}</strong><span class="tag ${c.status==='completed'?'ok':c.status==='assigned'?'gold':''}">${status}</span></div><div class="tiny">${c.type==='classic'?'Classique':c.type==='star'?'Étoile':'Tête de mort'} · Cible : ${esc(target)}${holder?' · Détenteur : '+esc(holder):''}</div><div class="btnrow"><button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button><button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button></div></div>`;
+    return `<div class="rowitem"><div class="rowhead"><strong>${esc(c.title)}</strong><span class="tag ${c.status==='completed'?'ok':c.status==='assigned'?'gold':''}">${status}</span></div><div class="tiny">
+  ${c.type==='classic'?'Classique':c.type==='star'?'Étoile':'Tête de mort'}
+  · Cible : ${esc(target)}
+  · Destinataire : ${esc(c.reservedForId ? (S.roster[c.reservedForId]?.name || 'Inconnu') : 'Aléatoire')}
+  ${holder?' · Détenteur : '+esc(holder):''}
+</div><div class="btnrow"><button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button><button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button></div></div>`;
   }).join('');
   const log=Object.values(S.log).sort((a,b)=>b.t-a.t).slice(0,100).map(e=>`<div class="rowitem"><div class="tiny">${timeLabel(e.t)}</div>${esc(e.text)}</div>`).join('') || '<p class="muted">Aucun événement pour le moment.</p>';
   const messages=Object.values(S.messages).sort((a,b)=>b.t-a.t).slice(0,8).map(m=>`<div class="rowitem"><span class="tiny">${timeLabel(m.t)}</span><p>${esc(m.text)}</p></div>`).join('') || '<p class="muted">Aucun message envoyé.</p>';
@@ -385,8 +390,32 @@ function adminView(){
       <label>Titre / nom court</label><input id="card-title" placeholder="Ex. Le toast improbable">
       <label>Action</label><textarea id="card-action" placeholder="Décris le défi…"></textarea>
       <label>Bonus (facultatif, cartes classiques uniquement)</label><input id="card-bonus" placeholder="Condition pour gagner le point bonus">
-      <div id="classic-target-fields"><label>Cible classique</label><select id="card-target"><option value="random">Attribuer aléatoirement au tirage</option>${targets}</select></div>
-      <div id="special-target-fields" class="hidden"><label>Cible de la carte spéciale</label><select id="special-target-mode"><option value="all">Tout le monde</option><option value="group">Groupe sélectionné</option></select><label>Membres du groupe (utiliser Ctrl/Cmd pour plusieurs choix)</label><select id="special-targets" multiple size="5">${targets}</select></div>
+      <div>
+  <label>Destinataire de la carte</label>
+  <select id="card-recipient">
+    <option value="">Aléatoire</option>
+    ${targets}
+  </select>
+  <p class="tiny">Si un joueur est choisi, cette carte lui sera réservée.</p>
+</div>
+
+<div id="classic-target-fields">
+  <label>Cible classique</label>
+  <select id="card-target">
+    <option value="random">Attribuer aléatoirement au tirage</option>
+    ${targets}
+  </select>
+</div>
+
+<div id="special-target-fields" class="hidden">
+  <label>Cible de la carte spéciale</label>
+  <select id="special-target-mode">
+    <option value="all">Tout le monde</option>
+    <option value="group">Groupe sélectionné</option>
+  </select>
+  <label>Membres du groupe (utiliser Ctrl/Cmd pour plusieurs choix)</label>
+  <select id="special-targets" multiple size="5">${targets}</select>
+</div>
       <button class="full" data-do="add-card">Ajouter cette carte au paquet</button>
       <div class="divider"></div><div class="rowhead"><strong>Paquet actuel</strong><span class="pill">${Object.keys(S.cards).length} cartes / objectif 60</span></div>
       <div class="tiny">${classic.length} classiques · ${specials.filter(c=>c.type==='star').length} étoiles · ${specials.filter(c=>c.type==='skull').length} têtes de mort</div>
@@ -589,22 +618,55 @@ async function drawCard(){
 
     const all=Object.values(s.cards);
 
-    const eligible=all.filter(c=>
+    // Cartes classiques : priorité aux cartes réservées au joueur.
+const reservedClassic=all.filter(c=>
+  c.type==='classic' &&
+  c.status==='available' &&
+  c.reservedForId===meId &&
+  c.targetId!==meId
+);
+
+const eligible=reservedClassic.length
+  ? reservedClassic
+  : all.filter(c=>
       c.type==='classic' &&
       c.status==='available' &&
+      !c.reservedForId &&
       (c.targetMode==='random' || c.targetId) &&
-      (c.targetId!==meId)
+      c.targetId!==meId
     );
 
-    if(!eligible.length)
-      throw Error('Plus de carte classique disponible pour toi. Préviens l’organisateur.');
+if(!eligible.length)
+  throw Error('Plus de carte classique disponible pour toi. Préviens l’organisateur.');
 
-    const specialAvailable=all.filter(c=>
-      c.type!=='classic' && c.status==='available'
-    );
+// Cartes spéciales : une carte réservée est attribuée automatiquement.
+const reservedSpecial=all.filter(c=>
+  c.type!=='classic' &&
+  c.status==='available' &&
+  c.reservedForId===meId
+);
 
-    const takeSpecial=specialAvailable.length>0 &&
-      Math.random()<SPECIAL_CHANCE;
+const specialAvailable=all.filter(c=>
+  c.type!=='classic' &&
+  c.status==='available' &&
+  !c.reservedForId
+);
+
+const takeSpecial=reservedSpecial.length>0 ||
+  (specialAvailable.length>0 && Math.random()<SPECIAL_CHANCE);
+
+let special=null;
+
+if(takeSpecial){
+  special=reservedSpecial.length
+    ? pick(reservedSpecial)
+    : pick(specialAvailable);
+
+  special.status='assigned';
+  special.holderId=meId;
+  special.token=uid();
+  p.specialCardId=special.id;
+}
 
     let special=null;
 
@@ -773,10 +835,31 @@ async function addCard(){
   if(S.settings.started) return alert('Le paquet est verrouillé une fois la partie lancée.');
   const type=$('#card-type').value, title=$('#card-title').value.trim(), action=$('#card-action').value.trim(), bonus=$('#card-bonus').value.trim();
   if(!title || !action) return alert('Ajoute un titre et une description d’action.');
-  const id=uid(); let card={id,type,title,action,bonus: type==='classic'?bonus:'',status:'available',holderId:'',targetPending:false};
+  const id=uid();
+const reservedForId=$('#card-recipient').value;
+
+let card={
+  id,type,title,action,
+  bonus:type==='classic'?bonus:'',
+  status:'available',
+  holderId:'',
+  targetPending:false,
+  reservedForId
+};
   if(type==='classic'){const t=$('#card-target').value;card.targetMode=t==='random'?'random':'manual';card.targetId=t==='random'?'':t;card.targetIds=[];}
   else {card.targetMode=$('#special-target-mode').value;card.targetIds=card.targetMode==='group'?Array.from($('#special-targets').selectedOptions).map(o=>o.value):[];card.targetId='';if(card.targetMode==='group'&&!card.targetIds.length)return alert('Sélectionne au moins une personne pour ce groupe.');}
-  const r=await transact(s=>{if(s.cards[id])throw Error('Identifiant déjà utilisé.');const signature=action.toLowerCase().trim().replace(/\s+/g,' ');if(Object.values(s.cards).some(existing=>String(existing.action||'').toLowerCase().trim().replace(/\s+/g,' ')===signature))throw Error('Une carte avec exactement la même action existe déjà. Chaque action doit avoir son propre contenu.');s.cards[id]=card;return {ok:true};});
+  const r=await transact(s=>{if(s.cards[id])throw Error('Identifiant déjà utilisé.');const signature=action.toLowerCase().trim().replace(/\s+/g,' ');if(Object.values(s.cards).some(existing=>String(existing.action||'').toLowerCase().trim().replace(/\s+/g,' ')===signature))throw Error('Une carte avec exactement la même action existe déjà. Chaque action doit avoir son propre contenu.');if(reservedForId){
+  const alreadyReserved=Object.values(s.cards).some(c=>
+    c.status==='available' &&
+    c.type===type &&
+    c.reservedForId===reservedForId
+  );
+
+  if(alreadyReserved){
+    throw Error('Ce joueur a déjà une carte de ce type qui lui est réservée.');
+  }
+}
+s.cards[id]=card;return {ok:true};});
   if(r.err) alert(r.err); else render();
 }
 async function randomizeTargets(){
@@ -865,6 +948,9 @@ appRoot.addEventListener('click', async event=>{
 
     // Nettoyer les cibles classiques
     Object.values(s.cards).forEach(c=>{
+      if(c.reservedForId===id){
+  c.reservedForId='';
+}
       if(c.type==='classic' && c.targetId===id){
         c.targetId='';
         c.targetMode='random';
@@ -916,12 +1002,59 @@ appRoot.addEventListener('click', async event=>{
     const id=b.dataset.card;if(confirm('Supprimer cette carte du paquet ?')){await set(ref(db,ROOT_PATH+'/cards/'+id),null);render();}
   }
   if(act==='edit-card'){
-    const c=S.cards[b.dataset.card];if(!c)return;
-    const title=prompt('Titre de la carte :',c.title);if(title===null)return;
-    const action=prompt('Texte de l’action :',c.action);if(action===null)return;
-    const bonus=prompt('Bonus (laisser vide si aucun) :',c.bonus||'');if(bonus===null)return;
-    await update(ref(db,ROOT_PATH+'/cards/'+c.id),{title:title.trim(),action:action.trim(),bonus:bonus.trim()});render();
+  const c=S.cards[b.dataset.card];
+  if(!c)return;
+
+  const title=prompt('Titre de la carte :',c.title);
+  if(title===null)return;
+
+  const action=prompt('Texte de l’action :',c.action);
+  if(action===null)return;
+
+  const bonus=prompt('Bonus (laisser vide si aucun) :',c.bonus||'');
+  if(bonus===null)return;
+
+  const roster=players();
+  const choices=['0 - Aléatoire',...roster.map((p,i)=>`${i+1} - ${p.name}`)].join('\n');
+
+  const currentIndex=c.reservedForId
+    ? roster.findIndex(p=>p.id===c.reservedForId)+1
+    : 0;
+
+  const recipient=prompt(
+    'Destinataire de la carte :\n'+choices,
+    String(currentIndex)
+  );
+
+  if(recipient===null)return;
+
+  const choice=Number(recipient);
+  if(!Number.isInteger(choice) || choice<0 || choice>roster.length)
+    return alert('Choix de destinataire invalide.');
+
+  const reservedForId=choice===0?'':roster[choice-1].id;
+
+  if(reservedForId){
+    const conflict=Object.values(S.cards).some(other=>
+      other.id!==c.id &&
+      other.type===c.type &&
+      other.status==='available' &&
+      other.reservedForId===reservedForId
+    );
+
+    if(conflict)
+      return alert('Ce joueur a déjà une carte de ce type qui lui est réservée.');
   }
+
+  await update(ref(db,ROOT_PATH+'/cards/'+c.id),{
+    title:title.trim(),
+    action:action.trim(),
+    bonus:bonus.trim(),
+    reservedForId
+  });
+
+  render();
+}
   if(act==='reopen'){await update(ref(db,ROOT_PATH+'/settings'),{over:null});render();}
 });
 
