@@ -69,7 +69,7 @@
   margin: -11px 0 0 -15px;
   color: #ffffff;
   filter: drop-shadow(0 0 6px #ffffffaa);
-  animation: batFlight 1.5s cubic-bezier(.12,.72,.15,1) forwards;
+  animation: batFlight 3s cubic-bezier(.12,.72,.15,1) forwards;
 }
 
 #bat-burst .bat svg {
@@ -384,14 +384,13 @@ function wheelView(){
 function launchWhiteBats(cardElement) {
   if (!cardElement) return;
 
+  // Récupération des dimensions de la carte
   const rect = cardElement.getBoundingClientRect();
-
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height * 0.4;
 
   const burst = document.createElement('div');
   burst.id = 'bat-burst';
 
+  // Silhouette vectorielle blanche
   const batSVG = `
     <svg viewBox="0 0 64 40"
          xmlns="http://www.w3.org/2000/svg">
@@ -411,49 +410,77 @@ function launchWhiteBats(cardElement) {
     </svg>
   `;
 
-  for (let i = 0; i < 12; i++) {
+  // 16 chauves-souris : 4 par côté de la carte
+  for (let i = 0; i < 16; i++) {
+
+    const side = i % 4;
+
+    let x, y, dx, dy;
+
+    // 0 = haut ; 1 = droite ; 2 = bas ; 3 = gauche
+
+    if (side === 0) {
+      x = rect.left + Math.random() * rect.width;
+      y = rect.top;
+      dx = (Math.random() - 0.5) * 180;
+      dy = -(120 + Math.random() * 170);
+    }
+
+    else if (side === 1) {
+      x = rect.right;
+      y = rect.top + Math.random() * rect.height;
+      dx = 120 + Math.random() * 170;
+      dy = (Math.random() - 0.5) * 180;
+    }
+
+    else if (side === 2) {
+      x = rect.left + Math.random() * rect.width;
+      y = rect.bottom;
+      dx = (Math.random() - 0.5) * 180;
+      dy = 120 + Math.random() * 170;
+    }
+
+    else {
+      x = rect.left;
+      y = rect.top + Math.random() * rect.height;
+      dx = -(120 + Math.random() * 170);
+      dy = (Math.random() - 0.5) * 180;
+    }
+
     const bat = document.createElement('span');
     bat.className = 'bat';
-
-    const angle = -Math.PI / 2
-      + (Math.random() - 0.5) * 2.2;
-
-    const distance = 80 + Math.random() * 120;
 
     bat.style.left = `${x}px`;
     bat.style.top = `${y}px`;
 
-    bat.style.setProperty(
-      '--dx',
-      `${Math.cos(angle) * distance}px`
-    );
-
-    bat.style.setProperty(
-      '--dy',
-      `${Math.sin(angle) * distance}px`
-    );
+    bat.style.setProperty('--dx', `${dx}px`);
+    bat.style.setProperty('--dy', `${dy}px`);
 
     bat.style.setProperty(
       '--rot',
-      `${Math.random() * 180 - 90}deg`
+      `${Math.random() * 360 - 180}deg`
     );
 
     bat.style.setProperty(
       '--scale',
-      `${0.7 + Math.random() * 0.8}`
+      `${0.8 + Math.random() * 0.8}`
     );
 
+    // Légères variations de durée et de départ
+    bat.style.animationDuration =
+      `${2.6 + Math.random() * 0.8}s`;
+
     bat.style.animationDelay =
-      `${Math.random() * 150}ms`;
+      `${Math.random() * 250}ms`;
 
     bat.innerHTML = batSVG;
-
     burst.appendChild(bat);
   }
 
   document.body.appendChild(burst);
 
-  setTimeout(() => burst.remove(), 2000);
+  // Nettoyage après la fin des animations
+  setTimeout(() => burst.remove(), 4200);
 }
 async function drawCard(){
   if(drawBusy) return;
