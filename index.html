@@ -52,58 +52,106 @@
   }
 }
 
-/* ===== CHAUVES-SOURIS BLANCHES ===== */
+/* ===== EFFETS ALEATOIRES ===== */
 
-#bat-burst {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  overflow: hidden;
+#reveal-fx {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  overflow:hidden;
+  pointer-events:none;
 }
 
-#bat-burst .bat {
-  position: absolute;
-  width: 30px;
-  height: 22px;
-  margin: -11px 0 0 -15px;
-  color: #ffffff;
-  filter: drop-shadow(0 0 6px #ffffffaa);
-  animation: batFlight 3s cubic-bezier(.12,.72,.15,1) forwards;
+#reveal-fx .fx-particle {
+  position:absolute;
+  left:0;
+  top:0;
+  display:block;
+  will-change:transform,opacity;
 }
 
-#bat-burst .bat svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
+/* CONFETTIS */
+#reveal-fx .fx-confetti {
+  width:var(--w);
+  height:var(--h);
+  background:var(--color);
+  border-radius:var(--radius);
+  animation:confettiFly var(--duration) ease-out var(--delay) forwards;
+}
+
+@keyframes confettiFly {
+  0% {opacity:0;transform:translate(0,0) rotate(0) scale(.5)}
+  12% {opacity:1}
+  78% {opacity:1}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.8)}
+}
+
+/* SANG */
+#reveal-fx .fx-blood-splat {
+  width:var(--size);
+  height:var(--size);
+  background:#c8102e;
+  clip-path:polygon(50% 0%,62% 18%,78% 6%,77% 27%,100% 36%,82% 50%,96% 67%,72% 68%,65% 100%,48% 78%,29% 95%,28% 72%,0 62%,18% 47%,4% 29%,30% 29%,32% 7%);
+  animation:bloodSplat var(--duration) ease-out var(--delay) forwards;
+}
+
+#reveal-fx .fx-blood-drop {
+  width:var(--size);
+  height:var(--size);
+  background:#e01836;
+  border-radius:60% 60% 60% 0;
+  animation:bloodDrop var(--duration) ease-out var(--delay) forwards;
+}
+
+@keyframes bloodSplat {
+  0% {opacity:0;transform:scale(.2)}
+  18% {opacity:1;transform:scale(1.12) rotate(var(--rot))}
+  65% {opacity:.9}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(.7) rotate(var(--rot))}
+}
+
+@keyframes bloodDrop {
+  0% {opacity:0;transform:scale(.3)}
+  15% {opacity:1}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.7)}
+}
+
+/* CHAUVES-SOURIS BLANCHES */
+#reveal-fx .fx-bat {
+  width:var(--size);
+  height:22px;
+  color:white;
+  filter:drop-shadow(0 0 7px #ffffffaa);
+  animation:batFlight var(--duration) ease-out var(--delay) forwards;
+}
+
+#reveal-fx .fx-bat svg {
+  width:100%;
+  height:100%;
+  fill:currentColor;
 }
 
 @keyframes batFlight {
-  0% {
-    opacity: 0;
-    transform: translate(0,0) scale(.25) rotate(0deg);
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx),var(--dy))
-               scale(var(--scale))
-               rotate(var(--rot));
-  }
+  0% {opacity:0;transform:translate(0,0) scale(.2)}
+  12% {opacity:1}
+  76% {opacity:1}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--scale)) rotate(var(--rot))}
 }
 
-/* Respect des préférences de réduction des animations */
-@media (prefers-reduced-motion: reduce) {
-  #wheel-screen {
-    transition-duration: .01ms;
-  }
-  #deck.card-reveal,
-  #bat-burst .bat {
-    animation-duration: .01ms;
-  }
+/* DRAPEAUX ET AVIONS */
+#reveal-fx .fx-emoji {
+  font-family:system-ui,sans-serif;
+  font-size:var(--size);
+  line-height:1;
+  filter:drop-shadow(0 2px 5px #0009);
+  animation:emojiFlight var(--duration) ease-out var(--delay) forwards;
+}
+
+@keyframes emojiFlight {
+  0% {opacity:0;transform:translate(0,0) scale(.3)}
+  14% {opacity:1}
+  75% {opacity:1}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--scale)) rotate(var(--rot))}
 }
     @media(max-width:520px){#app{padding:18px 14px calc(34px + env(safe-area-inset-bottom))}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.panel{padding:15px}}
   </style>
@@ -381,106 +429,145 @@ function wheelView(){
     </div>
   `;
 }
-function launchWhiteBats(cardElement) {
+function launchRandomRevealEffect(cardElement) {
   if (!cardElement) return;
 
-  // Récupération des dimensions de la carte
   const rect = cardElement.getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.id = 'reveal-fx';
 
-  const burst = document.createElement('div');
-  burst.id = 'bat-burst';
+  const random = (min,max) =>
+    min + Math.random() * (max-min);
 
-  // Silhouette vectorielle blanche
   const batSVG = `
     <svg viewBox="0 0 64 40"
          xmlns="http://www.w3.org/2000/svg">
-      <path d="
-        M32 16
-        C27 7 20 2 11 3
-        C14 9 13 14 5 14
-        C10 18 9 23 2 27
-        C12 24 18 26 23 34
-        C25 27 28 23 32 22
-        C36 23 39 27 41 34
-        C46 26 52 24 62 27
-        C55 23 54 18 59 14
-        C51 14 50 9 53 3
-        C44 2 37 7 32 16 Z
-      "/>
+      <path d="M32 16 C27 7 20 2 11 3 C14 9 13 14 5 14 C10 18 9 23 2 27 C12 24 18 26 23 34 C25 27 28 23 32 22 C36 23 39 27 41 34 C46 26 52 24 62 27 C55 23 54 18 59 14 C51 14 50 9 53 3 C44 2 37 7 32 16 Z"/>
     </svg>
   `;
 
-  // 16 chauves-souris : 4 par côté de la carte
-  for (let i = 0; i < 16; i++) {
+  function edgePoint(side) {
+    const t=Math.random();
 
-    const side = i % 4;
+    if(side===0)
+      return {x:rect.left+t*rect.width,y:rect.top,nx:0,ny:-1};
 
-    let x, y, dx, dy;
+    if(side===1)
+      return {x:rect.right,y:rect.top+t*rect.height,nx:1,ny:0};
 
-    // 0 = haut ; 1 = droite ; 2 = bas ; 3 = gauche
+    if(side===2)
+      return {x:rect.left+t*rect.width,y:rect.bottom,nx:0,ny:1};
 
-    if (side === 0) {
-      x = rect.left + Math.random() * rect.width;
-      y = rect.top;
-      dx = (Math.random() - 0.5) * 180;
-      dy = -(120 + Math.random() * 170);
-    }
-
-    else if (side === 1) {
-      x = rect.right;
-      y = rect.top + Math.random() * rect.height;
-      dx = 120 + Math.random() * 170;
-      dy = (Math.random() - 0.5) * 180;
-    }
-
-    else if (side === 2) {
-      x = rect.left + Math.random() * rect.width;
-      y = rect.bottom;
-      dx = (Math.random() - 0.5) * 180;
-      dy = 120 + Math.random() * 170;
-    }
-
-    else {
-      x = rect.left;
-      y = rect.top + Math.random() * rect.height;
-      dx = -(120 + Math.random() * 170);
-      dy = (Math.random() - 0.5) * 180;
-    }
-
-    const bat = document.createElement('span');
-    bat.className = 'bat';
-
-    bat.style.left = `${x}px`;
-    bat.style.top = `${y}px`;
-
-    bat.style.setProperty('--dx', `${dx}px`);
-    bat.style.setProperty('--dy', `${dy}px`);
-
-    bat.style.setProperty(
-      '--rot',
-      `${Math.random() * 360 - 180}deg`
-    );
-
-    bat.style.setProperty(
-      '--scale',
-      `${0.8 + Math.random() * 0.8}`
-    );
-
-    // Légères variations de durée et de départ
-    bat.style.animationDuration =
-      `${2.6 + Math.random() * 0.8}s`;
-
-    bat.style.animationDelay =
-      `${Math.random() * 250}ms`;
-
-    bat.innerHTML = batSVG;
-    burst.appendChild(bat);
+    return {x:rect.left,y:rect.top+t*rect.height,nx:-1,ny:0};
   }
 
-  document.body.appendChild(burst);
+  function addParticle(className,html,p,dx,dy,opt={}) {
+    const el=document.createElement('span');
 
-  // Nettoyage après la fin des animations
-  setTimeout(() => burst.remove(), 4200);
+    el.className='fx-particle '+className;
+    el.style.left=p.x+'px';
+    el.style.top=p.y+'px';
+
+    el.style.setProperty('--dx',dx+'px');
+    el.style.setProperty('--dy',dy+'px');
+    el.style.setProperty('--rot',random(-180,180)+'deg');
+    el.style.setProperty('--scale',opt.scale||random(.7,1.35));
+    el.style.setProperty('--size',opt.size||'30px');
+    el.style.setProperty('--duration',opt.duration||'3s');
+    el.style.setProperty('--delay',opt.delay||random(0,220)+'ms');
+
+    if(opt.w) el.style.setProperty('--w',opt.w+'px');
+    if(opt.h) el.style.setProperty('--h',opt.h+'px');
+    if(opt.color) el.style.setProperty('--color',opt.color);
+    if(opt.radius) el.style.setProperty('--radius',opt.radius);
+
+    el.innerHTML=html||'';
+    layer.appendChild(el);
+  }
+
+  // Tirage aléatoire d'un des quatre effets
+  const effects=['confetti','blood','bats','airplanes'];
+  const effect=effects[Math.floor(Math.random()*effects.length)];
+
+  if(effect==='confetti') {
+    const colors=['#f5d76e','#ffffff','#8a86ff','#ef6680','#68d8b5','#66bde8'];
+
+    for(let i=0;i<48;i++) {
+      const p=edgePoint(i%4);
+      const d=random(100,230);
+
+      addParticle('fx-confetti','',p,
+        p.nx*d+random(-85,85),
+        p.ny*d+random(-35,135),{
+          w:random(5,10),
+          h:random(9,17),
+          color:colors[Math.floor(Math.random()*colors.length)],
+          radius:Math.random()>.5?'50%':'2px',
+          duration:random(2.5,3.5)+'s'
+        });
+    }
+  }
+
+  else if(effect==='blood') {
+    for(let i=0;i<12;i++) {
+      const p=edgePoint(i%4);
+      const d=random(35,95);
+
+      addParticle('fx-blood-splat','',p,
+        p.nx*d+random(-45,45),
+        p.ny*d+random(-45,45),{
+          size:random(25,49)+'px',
+          duration:random(2.3,3.1)+'s'
+        });
+    }
+
+    for(let i=0;i<24;i++) {
+      const p=edgePoint(i%4);
+      const d=random(75,190);
+
+      addParticle('fx-blood-drop','',p,
+        p.nx*d+random(-75,75),
+        p.ny*d+random(-65,95),{
+          size:random(6,14)+'px',
+          duration:random(2.1,3.1)+'s'
+        });
+    }
+  }
+
+  else if(effect==='bats') {
+    for(let i=0;i<16;i++) {
+      const p=edgePoint(i%4);
+      const d=random(130,260);
+
+      addParticle('fx-bat',batSVG,p,
+        p.nx*d+random(-75,75),
+        p.ny*d+random(-75,75),{
+          size:random(23,39)+'px',
+          scale:random(.7,1.5),
+          duration:random(2.8,3.6)+'s'
+        });
+    }
+  }
+
+  else if(effect==='airplanes') {
+    const symbols=['🇺🇸','✈️'];
+
+    for(let i=0;i<16;i++) {
+      const p=edgePoint(i%4);
+      const d=random(120,250);
+
+      addParticle('fx-emoji',symbols[i%2],p,
+        p.nx*d+random(-75,75),
+        p.ny*d+random(-75,75),{
+          size:random(25,37)+'px',
+          scale:random(.8,1.4),
+          duration:random(2.7,3.5)+'s'
+        });
+    }
+  }
+
+  document.body.appendChild(layer);
+  setTimeout(()=>layer.remove(),4500);
 }
 async function drawCard(){
   if(drawBusy) return;
@@ -621,7 +708,7 @@ async function drawCard(){
 
   /* Envol des chauves-souris blanches */
 
-  launchWhiteBats(cardElement);
+launchRandomRevealEffect(cardElement);
 }
   
 async function capture(victimId, scannedToken){
