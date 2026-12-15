@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171a24">
+  <title>Killer Party — V2</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#11131b;--panel:#1b1f2c;--panel2:#242a3a;--text:#f4f5fa;--muted:#a8afc2;--line:#343b50;--accent:#8a86ff;--danger:#ff647c;--good:#5bd6a2;--gold:#e7bc65;--shadow:0 12px 35px #0005}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#25283b 0,#11131b 56%);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    #app{max-width:760px;margin:0 auto;padding:24px 18px calc(42px + env(safe-area-inset-bottom))} h1{font-size:clamp(27px,6vw,36px);line-height:1.12;margin:6px 0 12px} h2{font-size:19px;margin:25px 0 10px} h3{font-size:16px;margin:12px 0 7px} p{margin:8px 0}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}.panel{background:linear-gradient(145deg,#202536,#191d29);border:1px solid var(--line);border-radius:19px;padding:17px;margin:14px 0;box-shadow:var(--shadow)}.panel.special{border-color:#a88b4e;background:linear-gradient(145deg,#383025,#211f24)}.panel.danger{border-color:#713b4b}
+    label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#121621;color:var(--text);font:inherit;outline:none}textarea{min-height:82px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #8a86ff22}
+    button,.button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#10121c;font:inherit;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}button.secondary,.button.secondary{background:#30374b;color:var(--text);border:1px solid #48516a}button.danger{background:#8c3349;color:white}button.good{background:var(--good);color:#082218}button:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow>*{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:12px;background:#111621;border:1px solid var(--line);border-radius:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+    .pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}.qr{background:white;border-radius:13px;padding:12px;width:max-content;max-width:100%;margin:12px auto}.qr canvas,.qr img{display:block;max-width:100%}.center{text-align:center}.rulelist{padding-left:22px;color:var(--muted)}.rulelist li{padding:4px 0}.card-label{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.special .card-label{color:var(--gold)}.card-action{font-size:20px;line-height:1.35;font-weight:700;margin:12px 0}.detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wheelwrap{text-align:center;padding:15px 0}.wheel{width:min(72vw,290px);height:min(72vw,290px);margin:10px auto 16px;border:8px solid #33394c;border-radius:50%;background:conic-gradient(#4b49a7 0 30deg,#318f82 30deg 60deg,#c58b36 60deg 90deg,#4b49a7 90deg 120deg,#318f82 120deg 150deg,#242a3a 150deg 180deg,#4b49a7 180deg 210deg,#318f82 210deg 240deg,#c58b36 240deg 270deg,#4b49a7 270deg 300deg,#318f82 300deg 330deg,#242a3a 330deg 360deg);box-shadow:0 0 0 4px #151925,0 14px 40px #0008;position:relative;transition:transform 4s cubic-bezier(.12,.72,.08,1)}.wheel:after{content:"";position:absolute;inset:38%;background:#151925;border:4px solid #59617b;border-radius:50%}.pointer{width:0;height:0;margin:0 auto -8px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);position:relative;z-index:2}
+    .deck{position:relative;overflow:hidden;touch-action:pan-y}.deck-track{display:flex;transition:transform .28s ease}.deck-slide{min-width:100%;padding:0 1px}.deck-nav{display:flex;justify-content:center;gap:8px;margin:10px}.deck-nav button{min-height:36px;padding:7px 12px;font-size:13px}.deck-nav button.active{background:var(--accent);color:#10121c}.toast{position:sticky;top:8px;z-index:5;background:#f1d58a;color:#271e0d;padding:15px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px}.toast strong{display:block}.rowitem{padding:11px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;border-radius:7px;padding:3px 7px;background:#313950;color:#dfe3f7}.tag.ok{background:#174b3a;color:#a6f1ce}.tag.bad{background:#542638;color:#ffc1ce}.tag.gold{background:#584728;color:#ffe0a2}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--muted);font-weight:600}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#2c281e;color:#f4dfb1;border-radius:0 10px 10px 0;font-size:13px}.hidden{display:none!important}.divider{height:1px;background:var(--line);margin:16px 0}.smalllink{background:none;color:var(--muted);padding:4px;font-size:12px;text-decoration:underline;min-height:unset}.foot{margin-top:28px;text-align:center;color:#767f96;font-size:11px}
+    @media(max-width:520px){#app{padding:18px 14px calc(34px + env(safe-area-inset-bottom))}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.panel{padding:15px}}
+  </style>
+</head>
+<body>
+<div id="app"><p class="muted">Chargement de Killer Party…</p></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, onValue, runTransaction, set, push, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+/* =============================================================
+   CONFIGURATION : remplace les valeurs de cet objet par celles
+   de Firebase Console > Paramètres du projet > Vos applications.
+   Ne publie jamais de clé privée / fichier de compte de service ici.
+   ============================================================= */
+const firebaseConfig = {
+  apiKey: 'AIzaSyB0aQGOUESH0vx-MKRIsWPcUdJVDYnBS6A',
+  authDomain: 'killer-party-oculto.firebaseapp.com',
+  databaseURL: 'https://killer-party-oculto-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'killer-party-oculto',
+  storageBucket: 'killer-party-oculto.firebasestorage.app',
+  messagingSenderId: '1044958422630',
+  appId: '1:1044958422630:web:3f2e216e9dd274d27befa7'
+  measurementId: "G-K8TJ7YJ7QN"
+};
+const ADMIN_PIN = 'CHANGE-MOI-AVANT-PUBLICATION';
+const BASE_POINTS = 1;
+const BONUS_POINTS = 1;
+const SPECIAL_POINTS = 2;
+const SPECIAL_CHANCE = 2/12; // deux cases spéciales sur douze
+const ROOT_PATH = 'killerPartyV2';
+
+const $ = s => document.querySelector(s);
+const appRoot = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-3);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const urlFor = path => location.origin + location.pathname + (path ? '#/' + path : '#/');
+const timeLabel = ms => new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+let db, rootRef, S = null, isAdmin = false, drawBusy = false, resultHTML = null;
+let meId = localStorage.getItem('kp2_player') || '';
+let lastRenderedRoute = '';
+let liveToast = null;
+const pageOpenedAt = Date.now();
+let latestMessageId = '';
+
+const defaults = () => ({
+  settings:{started:false,over:null,createdAt:Date.now()},
+  roster:{}, cards:{}, log:{}, messages:{}
+});
+
+function seedCards(){
+  return {
+    demo_rhum:{id:'demo_rhum',type:'classic',title:'Le rhum',action:'Fais boire du rhum à ta cible.',bonus:'',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
+    demo_kuduro:{id:'demo_kuduro',type:'classic',title:'Le kuduro',action:'Pendant le kuduro, fais croire à ta cible que l’on tourne dans le sens inverse des aiguilles d’une montre.',bonus:'Tu arrives à convertir tous les danseurs.',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
+    demo_blague:{id:'demo_blague',type:'classic',title:'La blague',action:'Raconte ta meilleure blague et fais rire ta cible.',bonus:'',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
+    demo_skull:{id:'demo_skull',type:'skull',title:'Tête de mort — prototype',action:'Remplace ce texte par ton défi tête de mort.',bonus:'',targetMode:'all',targetId:'',targetIds:[],status:'available',holderId:''},
+    demo_star:{id:'demo_star',type:'star',title:'Étoile — prototype',action:'Remplace ce texte par ton défi étoile.',bonus:'',targetMode:'all',targetId:'',targetIds:[],status:'available',holderId:''}
+  };
+}
+
+function normalize(data){
+  const s = data || defaults();
+  s.settings = s.settings || {started:false,over:null,createdAt:Date.now()};
+  s.roster = s.roster || {}; s.cards = s.cards || {}; s.log = s.log || {}; s.messages = s.messages || {};
+  return s;
+}
+
+function cardById(id){ return id && S.cards ? S.cards[id] : null; }
+function players(){ return Object.entries(S.roster || {}).map(([id,p])=>({id,...p})); }
+function alivePlayers(){ return players().filter(p=>p.alive !== false && p.registered); }
+function rankPlayers(){ return players().sort((a,b)=>(b.points||0)-(a.points||0)); }
+function myPlayer(){ return S && S.roster ? S.roster[meId] : null; }
+
+function addLog(state,entry){
+  const id = uid(); state.log[id] = {...entry,id,t:Date.now()};
+}
+
+async function transact(fn){
+  let outcome = null, caught = null;
+  try{
+    const result = await runTransaction(rootRef, current => {
+      const draft = normalize(current);
+      try { outcome = fn(draft); return draft; }
+      catch(err){ caught = err; return; }
+    }, {applyLocally:false});
+    if(caught) return {err:caught.message || 'Opération impossible.'};
+    if(!result.committed) return {err:'La modification n’a pas été enregistrée. Réessaie.'};
+    return outcome || {};
+  }catch(err){ return {err:err.message || 'Erreur Firebase.'}; }
+}
+
+function showError(message){
+  appRoot.innerHTML = `<section class="panel danger"><h2>Oups</h2><p>${esc(message)}</p><button class="secondary full" data-do="home">Retour</button></section>`;
+}
+
+function qrMarkup(value){ return `<div class="qr" data-qr="${esc(value)}"></div>`; }
+function createQrs(){
+  document.querySelectorAll('[data-qr]').forEach(el=>{
+    if(el.dataset.done) return;
+    el.dataset.done='1';
+    try { new QRCode(el,{text:el.dataset.qr,width:190,height:190,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+    catch(e){el.textContent='QR indisponible';}
+  });
+}
+function genderText(text,p){
+  return String(text || '').replace(/\{([^|{}]+)\|([^{}]+)\}/g,(_,m,f)=>p && p.gender==='f' ? f : p && p.gender==='m' ? m : `${m}·${f}`);
+}
+function cardHTML(c,p){
+  if(!c) return '<div class="panel"><p>Carte introuvable.</p></div>';
+  const typeName = c.type==='classic'?'Action classique':c.type==='star'?'Carte étoile ⭐':'Carte tête de mort 💀';
+  const target = c.type==='classic' ? (S.roster[c.targetId]?.name || 'Cible à définir') : c.targetMode==='all' ? 'Tout le monde' : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir';
+  return `<section class="panel ${c.type==='classic'?'':'special'}">
+    <div class="card-label">${typeName}</div>
+    <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
+    <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
+    <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
+    <div class="detail"><div class="tiny">BONUS</div><p>${c.type!=='classic' ? `+${SPECIAL_POINTS} points si la cible confirme` : c.bonus ? `+${BONUS_POINTS} pt si ${genderText(esc(c.bonus),p)}` : 'Pas de bonus'}</p></div>
+    ${c.type!=='classic'?`<p class="tiny">Carte spéciale facultative — ${SPECIAL_POINTS} points à la validation.</p>`:''}
+  </section>`;
+}
+
+function route(){ return location.hash.replace(/^#\/?/,''); }
+function render(){
+  if(!S) return;
+  const r = route(); lastRenderedRoute = r;
+  const parts = r.split('/');
+  if(r==='admin') appRoot.innerHTML = adminView();
+  else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
+  else if(parts[0]==='s' && parts[1]) appRoot.innerHTML = scanView(parts[1],'special');
+  else appRoot.innerHTML = homeView();
+  if(liveToast && !r.startsWith('admin')){
+    const node = document.createElement('div'); node.className='toast';
+    node.innerHTML = `<strong>📣 Message de l’organisateur</strong>${esc(liveToast.text)}<div class="btnrow"><button class="secondary" data-do="dismiss-toast">Fermer</button></div>`;
+    appRoot.prepend(node);
+  }
+  createQrs();
+}
+
+function registrationView(){
+  const invited = players().filter(p=>!p.registered);
+  if(!invited.length) return `<section class="panel"><h2>Inscriptions fermées</h2><p class="muted">Tous les participants prévus sont déjà inscrits, ou l’organisateur n’a pas encore ajouté de participants.</p><a class="button secondary full" href="#/admin">Espace organisateur</a></section>`;
+  return `<div class="brand">Killer Party · Inscription</div><h1>Bienvenue dans le jeu.</h1><p class="muted">Sélectionne ton nom dans la liste préparée par l’organisateur, puis choisis ton pseudo et ton genre d’affichage.</p>
+    <section class="panel">
+      <label>Ton nom</label><select id="join-name"><option value="">Sélectionner ton nom…</option>${invited.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+      <label>Ton pseudo</label><input id="join-nick" maxlength="30" placeholder="Ton pseudo pour la soirée">
+      <label>Genre d’affichage</label><select id="join-gender"><option value="x">Neutre / autre</option><option value="f">Féminin</option><option value="m">Masculin</option></select>
+      <button class="full" data-do="register">Rejoindre la partie</button>
+    </section>`;
+}
+
+function rulesView(p){
+  return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname || p.name)} !</h1><p class="muted">Voici les règles essentielles avant ton premier tirage.</p>
+  <section class="panel"><ol class="rulelist">
+    <li>Tu reçois une carte classique avec une cible précise, une action et parfois un bonus.</li>
+    <li>Quand tu réussis ton action sur ta cible, scanne son QR code. Tu marques ${BASE_POINTS} point, plus ${BONUS_POINTS} si le bonus est réussi.</li>
+    <li>Ta cible est éliminée. Tu récupères sa carte classique et ton QR code personnel est renouvelé.</li>
+    <li>Si tu possèdes une carte ⭐ ou 💀, elle est facultative. Sa cible doit scanner le QR spécial affiché sur ta page pour confirmer : tu gagnes ${SPECIAL_POINTS} points.</li>
+    <li>La partie s’arrête quand l’organisateur clôture la soirée ou lorsqu’il ne reste qu’un joueur actif.</li>
+  </ol></section><button class="full" data-do="draw">C’est parti, je tire ma carte !</button>`;
+}
+
+function homeView(){
+  const p = myPlayer();
+  if(!p) return registrationView();
+  if(S.settings.over) return endView();
+  if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ Éliminé(e)</h1><p>Tu peux maintenant profiter de la soirée sans danger ;)</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
+  if(!S.settings.started) return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname||p.name)}.</h1><section class="panel"><p class="muted">Tu es bien inscrit(e). L’organisateur n’a pas encore lancé la partie.</p><span class="pill">En attente du départ</span></section>`;
+  if(!p.classicCardId) return rulesView(p);
+  const c = cardById(p.classicCardId), sp = cardById(p.specialCardId);
+  const slides = [
+    `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Ta cible doit être scannée après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
+    ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel center"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
+  ];
+  return `<div class="top"><div><div class="brand">Killer Party</div><h1>${esc(p.nickname||p.name)}</h1></div><div class="pill">${p.points||0} pt(s)</div></div>
+    <div class="deck" id="deck" data-index="0"><div class="deck-track" id="deck-track">${slides.join('')}</div></div>
+    ${sp ? `<div class="deck-nav"><button class="active secondary" data-do="slide" data-index="0">Classique</button><button class="secondary" data-do="slide" data-index="1">${sp.status==='completed'?'Spéciale ✓':'Spéciale'}</button></div>`:''}
+    <section class="panel"><div class="rowhead"><strong>Ta situation</strong><span class="tag ok">En jeu</span></div><p class="muted">Garde ton QR personnel accessible. Après une élimination, vérifie que ton action et ton QR code ont bien changé.</p></section>`;
+}
+
+function endView(){
+  const rk=rankPlayers(), alive=rk.filter(p=>p.alive!==false && p.classicCardId), top=rk.length?(rk[0].points||0):0;
+  const winners = S.settings.over.why==='last' ? rk.filter(p=>p.id===S.settings.over.winner) : (top ? rk.filter(p=>(p.points||0)===top) : []);
+  return `<div class="brand">Killer Party</div><h1>Fin de la partie</h1><section class="panel center"><h2>${winners.length===0?'Partie terminée':winners.length>1?'Égalité !':`🏆 ${esc(winners[0].nickname||winners[0].name)} gagne !`}</h2><p class="muted">${S.settings.over.why==='last'?'Dernier joueur encore en jeu.':'Classement final aux points.'}</p></section><section class="panel"><h2>Classement</h2>${rk.map((p,i)=>`<div class="rowitem rowhead"><span>${i+1}. ${esc(p.nickname||p.name)}</span><strong>${p.points||0} pt(s)</strong></div>`).join('')}</section>`;
+}
+
+function scanView(token,kind){
+  const me=myPlayer();
+  if(!me) return `<section class="panel"><h1>Inscription nécessaire</h1><p>Inscris-toi d’abord sur ce navigateur, puis rescane ce QR code.</p><a class="button full" href="#/">M’inscrire</a></section>`;
+  if(S.settings.over) return `<section class="panel"><h1>Partie terminée</h1><p>Les QR codes sont désactivés.</p><a class="button secondary full" href="#/">Voir le résultat</a></section>`;
+  if(kind==='classic'){
+    const victim=players().find(p=>p.alive!==false && p.qrToken===token);
+    if(!victim) return `<section class="panel"><h1>QR code périmé</h1><p class="muted">Ce code a déjà été utilisé ou n’est plus actif.</p><a class="button secondary full" href="#/">Retour</a></section>`;
+    if(victim.id===meId) return `<section class="panel"><h1>Ton propre QR code</h1><p>Fais-le scanner par ta cible.</p><a class="button secondary full" href="#/">Retour</a></section>`;
+    const myCard=cardById(me.classicCardId);
+    if(!myCard) return `<section class="panel"><h1>Tu n’as pas de carte classique.</h1><a class="button secondary full" href="#/">Retour</a></section>`;
+    if(myCard.targetId!==victim.id) return `<section class="panel danger"><h1>Ce n’est pas ta cible.</h1><p>Ta carte t’indique une autre personne. Tu ne peux pas valider cette élimination.</p><a class="button secondary full" href="#/">Retour</a></section>`;
+    return `<div class="brand">Validation d’une élimination</div><section class="panel"><h1>Action réussie ?</h1><p>Tu confirmes avoir réussi ton action sur <strong>${esc(victim.nickname||victim.name)}</strong> ?</p>${cardHTML(myCard,me)}${myCard.bonus?`<label><input style="width:auto" type="checkbox" id="bonus-check"> Bonus réussi (+${BONUS_POINTS} pt)</label>`:''}<button class="full" data-do="capture" data-victim="${esc(victim.id)}" data-token="${esc(token)}">Confirmer l’élimination</button></section>`;
+  }
+  const specialCard=players().map(p=>p.specialCardId?{holder:p,card:cardById(p.specialCardId)}:null).filter(Boolean).find(x=>x.card && x.card.token===token && x.card.status==='assigned');
+  if(!specialCard) return `<section class="panel"><h1>QR spécial périmé</h1><p>Cette carte a déjà été validée ou n’est plus active.</p><a class="button secondary full" href="#/">Retour</a></section>`;
+  const {holder,card}=specialCard;
+  if(holder.id===meId) return `<section class="panel"><h1>C’est ton propre QR spécial.</h1><p>La cible doit scanner ce code.</p><a class="button secondary full" href="#/">Retour</a></section>`;
+  const allowed=card.targetMode==='all' || (card.targetIds||[]).includes(meId);
+  if(!allowed) return `<section class="panel danger"><h1>Tu n’es pas dans les cibles de cette carte.</h1><a class="button secondary full" href="#/">Retour</a></section>`;
+  return `<div class="brand">Validation d’une carte spéciale</div><section class="panel special"><h1>Tu confirmes ?</h1><p><strong>${esc(holder.nickname||holder.name)}</strong> indique avoir réussi cette carte sur toi.</p>${cardHTML(card,holder)}<p class="muted">En confirmant, tu valides la carte et lui attribues ${SPECIAL_POINTS} points.</p><button class="full good" data-do="confirm-special" data-card="${esc(card.id)}" data-holder="${esc(holder.id)}" data-token="${esc(token)}">Confirmer (+${SPECIAL_POINTS} points)</button></section>`;
+}
+
+function adminView(){
+  if(!isAdmin) return `<div class="brand">Killer Party · Organisateur</div><h1>Administration</h1><section class="panel"><label>Code administrateur</label><input id="admin-pin" type="password" inputmode="numeric" placeholder="Code secret"><button class="full" data-do="admin-login">Accéder au tableau de bord</button></section>`;
+  const ps=players(), active=ps.filter(p=>p.registered && p.alive!==false), classic=Object.values(S.cards).filter(c=>c.type==='classic'), specials=Object.values(S.cards).filter(c=>c.type!=='classic');
+  const cardsHtml=Object.values(S.cards).map(c=>{
+    const status=c.status==='available'?'Disponible':c.status==='assigned'?'Attribuée':c.status==='completed'?'Accomplie':'Retirée';
+    const holder=c.holderId&&S.roster[c.holderId]?S.roster[c.holderId].name:'';
+    const target=c.type==='classic'?(S.roster[c.targetId]?.name|| (c.targetMode==='random'?'Aléatoire':'À définir')):c.targetMode==='all'?'Tout le monde':`${(c.targetIds||[]).length} personne(s)`;
+    return `<div class="rowitem"><div class="rowhead"><strong>${esc(c.title)}</strong><span class="tag ${c.status==='completed'?'ok':c.status==='assigned'?'gold':''}">${status}</span></div><div class="tiny">${c.type==='classic'?'Classique':c.type==='star'?'Étoile':'Tête de mort'} · Cible : ${esc(target)}${holder?' · Détenteur : '+esc(holder):''}</div><div class="btnrow"><button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button><button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button></div></div>`;
+  }).join('');
+  const log=Object.values(S.log).sort((a,b)=>b.t-a.t).slice(0,100).map(e=>`<div class="rowitem"><div class="tiny">${timeLabel(e.t)}</div>${esc(e.text)}</div>`).join('') || '<p class="muted">Aucun événement pour le moment.</p>';
+  const messages=Object.values(S.messages).sort((a,b)=>b.t-a.t).slice(0,8).map(m=>`<div class="rowitem"><span class="tiny">${timeLabel(m.t)}</span><p>${esc(m.text)}</p></div>`).join('') || '<p class="muted">Aucun message envoyé.</p>';
+  const targets=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  return `<div class="top"><div><div class="brand">Killer Party · Organisateur</div><h1>Tableau de bord</h1></div><button class="secondary" data-do="admin-logout">Quitter</button></div>
+    <div class="stats"><div class="stat"><strong>${ps.length}</strong><span>Participants prévus</span></div><div class="stat"><strong>${active.length}</strong><span>Inscrits en jeu</span></div><div class="stat"><strong>${classic.length}</strong><span>Cartes classiques</span></div></div>
+    ${S.settings.over?`<section class="panel"><h2>Partie terminée</h2>${endView()}<button class="secondary full" data-do="reopen">Rouvrir la partie</button></section>`:''}
+    <section class="panel"><h2>1. Participants</h2><p class="muted">Ajoute les personnes attendues avant de leur faire scanner le QR d’inscription.</p><label>Nom du participant</label><input id="new-person" placeholder="Prénom et nom"><button class="full" data-do="add-person">Ajouter le participant</button>
+      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${!p.registered&&!S.settings.started?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
+      <h3>QR code d’inscription</h3><p class="muted">À afficher ou à partager une fois tous les noms ajoutés.</p>${qrMarkup(urlFor(''))}<p class="tiny center">${esc(urlFor(''))}</p>
+    </section>
+    <section class="panel"><h2>2. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
+      <label>Type de carte</label><select id="card-type"><option value="classic">Classique</option><option value="star">Étoile ⭐</option><option value="skull">Tête de mort 💀</option></select>
+      <label>Titre / nom court</label><input id="card-title" placeholder="Ex. Le toast improbable">
+      <label>Action</label><textarea id="card-action" placeholder="Décris le défi…"></textarea>
+      <label>Bonus (facultatif, cartes classiques uniquement)</label><input id="card-bonus" placeholder="Condition pour gagner le point bonus">
+      <div id="classic-target-fields"><label>Cible classique</label><select id="card-target"><option value="random">Attribuer aléatoirement au tirage</option>${targets}</select></div>
+      <div id="special-target-fields" class="hidden"><label>Cible de la carte spéciale</label><select id="special-target-mode"><option value="all">Tout le monde</option><option value="group">Groupe sélectionné</option></select><label>Membres du groupe (utiliser Ctrl/Cmd pour plusieurs choix)</label><select id="special-targets" multiple size="5">${targets}</select></div>
+      <button class="full" data-do="add-card">Ajouter cette carte au paquet</button>
+      <div class="divider"></div><div class="rowhead"><strong>Paquet actuel</strong><span class="pill">${Object.keys(S.cards).length} cartes / objectif 60</span></div>
+      <div class="tiny">${classic.length} classiques · ${specials.filter(c=>c.type==='star').length} étoiles · ${specials.filter(c=>c.type==='skull').length} têtes de mort</div>
+      ${cardsHtml}
+      <button class="secondary full" data-do="random-targets">Attribuer aléatoirement les cibles des cartes classiques</button>
+    </section>
+    <section class="panel"><h2>3. Déroulement</h2><p class="muted">Les joueurs doivent s’être inscrits et il faut une carte classique disponible par joueur avant le lancement.</p>
+      <button class="full good" data-do="start-game" ${S.settings.started?'disabled':''}>Lancer la partie</button>
+      <button class="secondary full" data-do="end-game" ${!S.settings.started || S.settings.over?'disabled':''}>Terminer la soirée et compter les points</button>
+      <button class="danger full" data-do="reset-game">Réinitialiser la partie et les scores</button>
+    </section>
+    <section class="panel"><h2>4. Envoyer un message aux joueurs</h2><p class="muted">Message manuel envoyé immédiatement aux joueurs dont le site est ouvert. Aucun envoi automatique.</p>
+      <textarea id="broadcast-text" maxlength="220" placeholder="Ex. Quelqu’un est tombé… Tu es peut-être le prochain."></textarea><button class="full" data-do="send-message">Envoyer le message</button><h3>Messages récents</h3>${messages}
+      <div class="notice">Cette première version affiche les messages dans l’application. Elle ne réveille pas un téléphone dont le navigateur est fermé. Le push système pourra être ajouté séparément.</div>
+    </section>
+    <section class="panel"><h2>5. Classement et journal</h2><table class="table"><tr><th>Joueur</th><th>Statut</th><th>Points</th></tr>${rankPlayers().map(p=>`<tr><td>${esc(p.nickname||p.name)}<div class="tiny">${esc(p.name)}</div></td><td>${p.alive===false?'Éliminé':p.registered?'En jeu':'Non inscrit'}</td><td>${p.points||0}</td></tr>`).join('')}</table><h3>Historique</h3>${log}</section>
+    <p class="foot">Killer Party V2 · prototype privé</p>`;
+}
+
+async function registerPlayer(){
+  const id=$('#join-name')?.value, nick=$('#join-nick')?.value.trim(), gender=$('#join-gender')?.value;
+  if(!id) return alert('Sélectionne ton nom.');
+  const r=await transact(s=>{const p=s.roster[id];if(s.settings.started) throw Error('Les inscriptions sont fermées : la partie a commencé.');if(!p) throw Error('Participant introuvable.');if(p.registered) throw Error('Cette personne est déjà inscrite. Demande à l’organisateur de vérifier.');p.registered=true;p.nickname=nick||p.name;p.gender=gender;p.alive=true;p.points=0;p.qrToken='';return {ok:true};});
+  if(r.err) return alert(r.err);
+  meId=id;localStorage.setItem('kp2_player',id);render();
+}
+
+function wheelView(){
+  return `<div class="brand">Killer Party</div><section class="panel wheelwrap"><h1>La roue tourne…</h1><div class="pointer"></div><div class="wheel" id="wheel"></div><p id="spin-message" class="muted">Le destin va choisir pour toi.</p></section>`;
+}
+async function drawCard(){
+  if(drawBusy) return; drawBusy=true; appRoot.innerHTML=wheelView();
+  const chosen=await transact(s=>{
+    if(!s.settings.started || s.settings.over) throw Error('La partie n’est pas en cours.');
+    const p=s.roster[meId]; if(!p || !p.registered || p.alive===false) throw Error('Tu n’es pas inscrit(e) ou tu es éliminé(e).');
+    if(p.classicCardId) throw Error('Tu as déjà tiré une carte.');
+    const all=Object.values(s.cards);
+    const eligible=all.filter(c=>c.type==='classic' && c.status==='available' && (c.targetMode==='random' || c.targetId) && (c.targetId!==meId));
+    if(!eligible.length) throw Error('Plus de carte classique disponible pour toi. Préviens l’organisateur.');
+    const specialAvailable=all.filter(c=>c.type!=='classic' && c.status==='available');
+    const takeSpecial=specialAvailable.length>0 && Math.random()<SPECIAL_CHANCE;
+    let special=null;
+    if(takeSpecial){special=pick(specialAvailable);special.status='assigned';special.holderId=meId;special.token=uid();p.specialCardId=special.id;}
+    const c=pick(eligible);
+    if(c.targetMode==='random' || !c.targetId){
+      const targets=Object.keys(s.roster).filter(id=>id!==meId && s.roster[id].registered && s.roster[id].alive!==false);
+      if(!targets.length) throw Error('Il faut au moins deux participants inscrits.');
+      c.targetId=pick(targets);
+    }
+    c.status='assigned';c.holderId=meId;p.classicCardId=c.id;p.qrToken=uid();
+    addLog(s,{text:`${p.nickname||p.name} a tiré une carte classique${special?' et une carte spéciale':''}.`});
+    return {specialType:special?.type||null};
+  });
+  if(chosen.err){drawBusy=false;render();return alert(chosen.err);}
+  const wheel=$('#wheel'); if(wheel){wheel.style.transform=`rotate(${360*7+Math.random()*360}deg)`;}
+  await wait(4200);
+  if(chosen.specialType){$('#spin-message').textContent=chosen.specialType==='star'?'⭐ Carte étoile ! La roue repart pour ton action classique…':'💀 Tête de mort ! La roue repart pour ton action classique…'; if(wheel){wheel.style.transitionDuration='2.5s';wheel.style.transform=`rotate(${360*5+Math.random()*360}deg)`;} await wait(2600);}
+  drawBusy=false;render();
+}
+
+async function capture(victimId, scannedToken){
+  const bonus=!!$('#bonus-check')?.checked;
+  const r=await transact(s=>{
+    if(s.settings.over) throw Error('La partie est terminée.');
+    const winner=s.roster[meId], victim=s.roster[victimId];
+    if(!winner || winner.alive===false || !winner.classicCardId) throw Error('Tu n’as pas de carte classique active.');
+    if(!victim || victim.alive===false || victim.qrToken!==scannedToken) throw Error('Ce QR code est périmé ou cette personne n’est plus en jeu.');
+    const winningCard=s.cards[winner.classicCardId], victimCard=s.cards[victim.classicCardId];
+    if(!winningCard || !victimCard) throw Error('Carte manquante : contacte l’organisateur.');
+    if(winningCard.targetId!==victimId) throw Error('Cette personne n’est pas ta cible.');
+    if(victimId===meId) throw Error('Tu ne peux pas te cibler toi-même.');
+    const points=BASE_POINTS+(bonus && winningCard.bonus?BONUS_POINTS:0);
+    winningCard.status='completed';winningCard.holderId='';
+    victim.alive=false;victim.qrToken='';victim.classicCardId='';victim.points=victim.points||0;
+    if(victim.specialCardId){const oldSpecial=s.cards[victim.specialCardId];if(oldSpecial && oldSpecial.status==='assigned'){oldSpecial.status='cancelled';oldSpecial.holderId='';oldSpecial.token='';}victim.specialCardId='';}
+    victimCard.holderId=meId;victimCard.status='assigned';
+    if(victimCard.targetId===meId){const newTargets=Object.keys(s.roster).filter(id=>id!==meId && id!==victimId && s.roster[id].registered && s.roster[id].alive!==false);victimCard.targetId=newTargets.length?pick(newTargets):'';victimCard.targetPending=!newTargets.length;}
+    winner.classicCardId=victimCard.id;winner.qrToken=uid();winner.points=(winner.points||0)+points;
+    // Les cartes encore en jeu qui visaient la personne éliminée reçoivent une nouvelle cible.
+    Object.values(s.cards).forEach(card=>{
+      if(card.type!=='classic' || card.status!=='assigned' || card.targetId!==victimId) return;
+      const owner=card.holderId; const candidates=Object.keys(s.roster).filter(id=>id!==owner && id!==victimId && s.roster[id].registered && s.roster[id].alive!==false);
+      card.targetId=candidates.length?pick(candidates):'';
+      card.targetPending=!candidates.length;
+    });
+    addLog(s,{text:`${winner.nickname||winner.name} a éliminé ${victim.nickname||victim.name} et hérite de sa carte (+${points} pt${points>1?'s':''}).`});
+    const living=Object.values(s.roster).filter(p=>p.registered && p.alive!==false && p.classicCardId);
+    if(living.length===1){s.settings.over={why:'last',winner:meId,t:Date.now()};}
+    return {ok:true,last:!!s.settings.over};
+  });
+  if(r.err) return alert(r.err);
+  resultHTML=r.last?'<h1>Tu as gagné !</h1>':'<h1>Bien joué !</h1><p>Ta cible est éliminée. Tu récupères sa carte et ton QR code est renouvelé.</p>';
+  location.hash='#/';
+}
+
+async function confirmSpecial(cardId,holderId,scannedToken){
+  const r=await transact(s=>{
+    if(s.settings.over) throw Error('La partie est terminée.');
+    const target=s.roster[meId],holder=s.roster[holderId],card=s.cards[cardId];
+    if(!target || target.alive===false) throw Error('Tu dois être inscrit(e) et en jeu.');
+    if(!holder || holder.alive===false || !card || card.status!=='assigned') throw Error('Cette carte spéciale n’est plus active.');
+    if(card.holderId!==holderId || card.token!==scannedToken) throw Error('QR code périmé ou invalide.');
+    if(card.targetMode!=='all' && !(card.targetIds||[]).includes(meId)) throw Error('Tu ne fais pas partie des cibles de cette carte.');
+    if(holderId===meId) throw Error('Tu ne peux pas valider ta propre carte.');
+    card.status='completed';card.token='';card.holderId='';holder.specialCardId='';holder.points=(holder.points||0)+SPECIAL_POINTS;
+    addLog(s,{text:`${target.nickname||target.name} a confirmé la carte spéciale de ${holder.nickname||holder.name} (+${SPECIAL_POINTS} pts).`});
+    return {ok:true};
+  });
+  if(r.err) return alert(r.err);
+  location.hash='#/';
+}
+
+async function addPerson(){
+  if(S.settings.started) return alert('Impossible d’ajouter un participant après le lancement.');
+  const name=$('#new-person')?.value.trim(); if(!name) return alert('Entre un nom.');
+  const id=uid(); const r=await transact(s=>{s.roster[id]={name,registered:false,alive:true,points:0,nickname:'',gender:'x'};return {ok:true};});
+  if(r.err) alert(r.err); else render();
+}
+async function addCard(){
+  if(S.settings.started) return alert('Le paquet est verrouillé une fois la partie lancée.');
+  const type=$('#card-type').value, title=$('#card-title').value.trim(), action=$('#card-action').value.trim(), bonus=$('#card-bonus').value.trim();
+  if(!title || !action) return alert('Ajoute un titre et une description d’action.');
+  const id=uid(); let card={id,type,title,action,bonus: type==='classic'?bonus:'',status:'available',holderId:'',targetPending:false};
+  if(type==='classic'){const t=$('#card-target').value;card.targetMode=t==='random'?'random':'manual';card.targetId=t==='random'?'':t;card.targetIds=[];}
+  else {card.targetMode=$('#special-target-mode').value;card.targetIds=card.targetMode==='group'?Array.from($('#special-targets').selectedOptions).map(o=>o.value):[];card.targetId='';if(card.targetMode==='group'&&!card.targetIds.length)return alert('Sélectionne au moins une personne pour ce groupe.');}
+  const r=await transact(s=>{if(s.cards[id])throw Error('Identifiant déjà utilisé.');const signature=action.toLowerCase().trim().replace(/\s+/g,' ');if(Object.values(s.cards).some(existing=>String(existing.action||'').toLowerCase().trim().replace(/\s+/g,' ')===signature))throw Error('Une carte avec exactement la même action existe déjà. Chaque action doit avoir son propre contenu.');s.cards[id]=card;return {ok:true};});
+  if(r.err) alert(r.err); else render();
+}
+async function randomizeTargets(){
+  const r=await transact(s=>{const ids=Object.keys(s.roster).filter(id=>s.roster[id].registered);if(ids.length<2)throw Error('Il faut au moins deux joueurs inscrits pour attribuer les cibles.');let n=0;Object.values(s.cards).forEach(c=>{if(c.type==='classic' && c.status==='available'){c.targetMode='random';c.targetId='';n++;}});return {count:n};});
+  if(r.err) alert(r.err); else alert(`${r.count} carte(s) seront attribuées à une cible aléatoire au moment du tirage.`);
+}
+async function startGame(){
+  const r=await transact(s=>{
+    if(s.settings.started) throw Error('La partie est déjà lancée.');
+    const active=Object.entries(s.roster).filter(([,p])=>p.registered && p.alive!==false);
+    const classics=Object.values(s.cards).filter(c=>c.type==='classic' && c.status==='available');
+    if(active.length<2)throw Error('Il faut au moins deux participants inscrits.');
+    if(active.length!==Object.keys(s.roster).length)throw Error('Tous les participants ajoutés doivent terminer leur inscription avant le lancement.');
+    if(active.length>25)throw Error('La V2 est prévue pour 25 joueurs maximum.');
+    if(classics.length<active.length)throw Error(`Il faut au moins ${active.length} cartes classiques disponibles. Il en reste ${classics.length}.`);
+    s.settings.started=true;s.settings.startedAt=Date.now();return {ok:true};
+  });
+  if(r.err) alert(r.err); else {alert('La partie est lancée ! Les joueurs peuvent tirer leur carte.');render();}
+}
+async function sendMessage(){
+  const text=$('#broadcast-text')?.value.trim();if(!text)return alert('Écris un message avant de l’envoyer.');
+  const id=uid();const r=await transact(s=>{s.messages[id]={id,text,t:Date.now(),by:'admin',audience:'all'};return {ok:true};});
+  if(r.err) alert(r.err); else {alert('Message envoyé aux joueurs connectés.');render();}
+}
+async function endGame(){
+  if(!confirm('Terminer la soirée et calculer le classement ?'))return;
+  const r=await transact(s=>{if(!s.settings.over)s.settings.over={why:'time',t:Date.now()};return {ok:true};});if(r.err)alert(r.err);else render();
+}
+async function resetGame(){
+  if(!confirm('Réinitialiser la partie et les scores ? Les participants et le texte des cartes seront conservés, mais toutes les cartes redeviendront disponibles.'))return;
+  const fresh=normalize(JSON.parse(JSON.stringify(S)));
+  fresh.settings={started:false,over:null,createdAt:Date.now()};fresh.log={};fresh.messages={};
+  Object.values(fresh.roster).forEach(p=>{p.alive=true;p.points=0;p.classicCardId='';p.specialCardId='';p.qrToken='';});
+  Object.values(fresh.cards).forEach(c=>{c.status='available';c.holderId='';c.token='';c.targetPending=false;if(c.targetMode==='random')c.targetId='';});
+  await set(rootRef,fresh);isAdmin=true;render();
+}
+
+appRoot.addEventListener('click', async event=>{
+  const b=event.target.closest('[data-do]');if(!b)return;
+  const act=b.dataset.do;
+  if(act==='home'){location.hash='#/';}
+  if(act==='register') await registerPlayer();
+  if(act==='draw') await drawCard();
+  if(act==='capture') await capture(b.dataset.victim,b.dataset.token);
+  if(act==='confirm-special') await confirmSpecial(b.dataset.card,b.dataset.holder,b.dataset.token);
+  if(act==='admin-login'){if($('#admin-pin')?.value===ADMIN_PIN){isAdmin=true;render();}else alert('Code incorrect.');}
+  if(act==='admin-logout'){isAdmin=false;location.hash='#/';}
+  if(act==='add-person') await addPerson();
+  if(act==='delete-person'){const id=b.dataset.person;if(confirm('Retirer ce participant de la liste ?')){await set(ref(db,ROOT_PATH+'/roster/'+id),null);render();}}
+  if(act==='add-card') await addCard();
+  if(act==='random-targets') await randomizeTargets();
+  if(act==='start-game') await startGame();
+  if(act==='send-message') await sendMessage();
+  if(act==='end-game') await endGame();
+  if(act==='reset-game') await resetGame();
+  if(act==='dismiss-toast'){liveToast=null;render();}
+  if(act==='slide') setDeckSlide(Number(b.dataset.index||0));
+  if(act==='delete-card'){
+    const id=b.dataset.card;if(confirm('Supprimer cette carte du paquet ?')){await set(ref(db,ROOT_PATH+'/cards/'+id),null);render();}
+  }
+  if(act==='edit-card'){
+    const c=S.cards[b.dataset.card];if(!c)return;
+    const title=prompt('Titre de la carte :',c.title);if(title===null)return;
+    const action=prompt('Texte de l’action :',c.action);if(action===null)return;
+    const bonus=prompt('Bonus (laisser vide si aucun) :',c.bonus||'');if(bonus===null)return;
+    await update(ref(db,ROOT_PATH+'/cards/'+c.id),{title:title.trim(),action:action.trim(),bonus:bonus.trim()});render();
+  }
+  if(act==='reopen'){await update(ref(db,ROOT_PATH+'/settings'),{over:null});render();}
+});
+
+function setDeckSlide(index){
+  const deck=$('#deck'),track=$('#deck-track');if(!deck||!track)return;
+  const max=track.children.length-1;index=Math.max(0,Math.min(max,index));deck.dataset.index=String(index);track.style.transform=`translateX(-${index*100}%)`;
+  document.querySelectorAll('.deck-nav button').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.index)===index));
+}
+let touchStartX=null;
+appRoot.addEventListener('pointerdown',e=>{if(e.target.closest('#deck'))touchStartX=e.clientX;});
+appRoot.addEventListener('pointerup',e=>{if(touchStartX===null)return;const delta=e.clientX-touchStartX;touchStartX=null;if(Math.abs(delta)>45){const deck=$('#deck');if(deck)setDeckSlide(Number(deck.dataset.index||0)+(delta<0?1:-1));}});
+appRoot.addEventListener('change',e=>{
+  if(e.target.id==='card-type'){
+    const special=e.target.value!=='classic';$('#classic-target-fields').classList.toggle('hidden',special);$('#special-target-fields').classList.toggle('hidden',!special);
+  }
+});
+
+function watchMessages(){
+  const msgs=Object.values(S.messages||{}).sort((a,b)=>a.t-b.t);
+  if(!msgs.length)return;
+  const latest=msgs[msgs.length-1];
+  if(latest.id===latestMessageId)return;
+  latestMessageId=latest.id;
+  if(latest.t>pageOpenedAt && !route().startsWith('admin') && (latest.audience==='all' || latest.audience===meId)){
+    liveToast={text:latest.text,id:latest.id};
+  }
+}
+
+async function boot(){
+  if(firebaseConfig.apiKey==='COLLER_API_KEY' || firebaseConfig.databaseURL.indexOf('COLLER_')>=0){
+    appRoot.innerHTML=`<section class="panel danger"><h1>Configuration Firebase à compléter</h1><p>Le fichier est prêt, mais il manque les paramètres de ton application Web Firebase. Ouvre Firebase Console → Paramètres du projet → Vos applications → Application Web, puis copie l’objet de configuration dans le bloc <code>firebaseConfig</code> en haut du fichier.</p></section>`;return;
+  }
+  try{
+    const fb=initializeApp(firebaseConfig);db=getDatabase(fb);rootRef=ref(db,ROOT_PATH);
+    onValue(rootRef,snap=>{
+      const raw=snap.val();
+      if(!raw){
+        const initial=defaults();initial.cards=seedCards();set(rootRef,initial).catch(err=>showError(err.message));
+        return;
+      }
+      S=normalize(raw);watchMessages();
+      const active=document.activeElement;
+      if(!active || !['INPUT','TEXTAREA','SELECT'].includes(active.tagName))render();
+    },err=>showError('Firebase refuse l’accès à la base : '+err.message));
+  }catch(err){showError('Impossible de démarrer Firebase : '+err.message);}
+}
+addEventListener('hashchange',()=>{liveToast=null;render();});
+boot();
+</script>
+</body>
+</html>
