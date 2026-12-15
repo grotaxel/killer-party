@@ -8,13 +8,103 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#11131b;--panel:#1b1f2c;--panel2:#242a3a;--text:#f4f5fa;--muted:#a8afc2;--line:#343b50;--accent:#8a86ff;--danger:#ff647c;--good:#5bd6a2;--gold:#e7bc65;--shadow:0 12px 35px #0005}
-    *{box-sizing:border-box} body{margin:0;background:#00022b;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    *{box-sizing:border-box} body{margin:0;background:#000114;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
     #app{max-width:760px;margin:0 auto;padding:24px 18px calc(42px + env(safe-area-inset-bottom))} h1{font-size:clamp(27px,6vw,36px);line-height:1.12;margin:6px 0 12px} h2{font-size:19px;margin:25px 0 10px} h3{font-size:16px;margin:12px 0 7px} p{margin:8px 0}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
     .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}.panel{background:linear-gradient(145deg,#202536,#191d29);border:1px solid var(--line);border-radius:19px;padding:17px;margin:14px 0;box-shadow:var(--shadow)}.panel.special{border-color:#a88b4e;background:linear-gradient(145deg,#383025,#211f24)}.panel.danger{border-color:#713b4b}
     label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#121621;color:var(--text);font:inherit;outline:none}textarea{min-height:82px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #8a86ff22}
     button,.button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#10121c;font:inherit;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}button.secondary,.button.secondary{background:#30374b;color:var(--text);border:1px solid #48516a}button.danger{background:#8c3349;color:white}button.good{background:var(--good);color:#082218}button:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow>*{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:12px;background:#111621;border:1px solid var(--line);border-radius:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
     .pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}.qr{background:white;border-radius:13px;padding:12px;width:max-content;max-width:100%;margin:12px auto}.qr canvas,.qr img{display:block;max-width:100%}.center{text-align:center}.rulelist{padding-left:22px;color:var(--muted)}.rulelist li{padding:4px 0}.card-label{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.special .card-label{color:var(--gold)}.card-action{font-size:20px;line-height:1.35;font-weight:700;margin:12px 0}.detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wheelwrap{text-align:center;padding:15px 0}.wheel{width:min(72vw,290px);height:min(72vw,290px);margin:10px auto 16px;border:8px solid #33394c;border-radius:50%;background:conic-gradient(#4b49a7 0 30deg,#318f82 30deg 60deg,#c58b36 60deg 90deg,#4b49a7 90deg 120deg,#318f82 120deg 150deg,#242a3a 150deg 180deg,#4b49a7 180deg 210deg,#318f82 210deg 240deg,#c58b36 240deg 270deg,#4b49a7 270deg 300deg,#318f82 300deg 330deg,#242a3a 330deg 360deg);box-shadow:0 0 0 4px #151925,0 14px 40px #0008;position:relative;transition:transform 6s cubic-bezier(.12,.72,.08,1)}.wheel:after{content:"";position:absolute;inset:38%;background:#151925;border:4px solid #59617b;border-radius:50%}.pointer{width:0;height:0;margin:0 auto -8px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);position:relative;z-index:2}
     .deck{position:relative;overflow:hidden;touch-action:pan-y}.deck-track{display:flex;transition:transform .28s ease}.deck-slide{min-width:100%;padding:0 1px}.deck-nav{display:flex;justify-content:center;gap:8px;margin:10px}.deck-nav button{min-height:36px;padding:7px 12px;font-size:13px}.deck-nav button.active{background:var(--accent);color:#10121c}.toast{position:sticky;top:8px;z-index:5;background:#f1d58a;color:#271e0d;padding:15px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px}.toast strong{display:block}.rowitem{padding:11px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;border-radius:7px;padding:3px 7px;background:#313950;color:#dfe3f7}.tag.ok{background:#174b3a;color:#a6f1ce}.tag.bad{background:#542638;color:#ffc1ce}.tag.gold{background:#584728;color:#ffe0a2}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--muted);font-weight:600}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#2c281e;color:#f4dfb1;border-radius:0 10px 10px 0;font-size:13px}.hidden{display:none!important}.divider{height:1px;background:var(--line);margin:16px 0}.smalllink{background:none;color:var(--muted);padding:4px;font-size:12px;text-decoration:underline;min-height:unset}.foot{margin-top:28px;text-align:center;color:#767f96;font-size:11px}
+    /* ===== TRANSITION ROUE / CARTE ===== */
+
+#wheel-screen {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity .55s ease, transform .55s ease;
+}
+
+#wheel-screen.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px) scale(.985);
+  pointer-events: none;
+}
+
+/* Apparition de la carte */
+#deck.card-reveal {
+  animation: deckReveal .75s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes deckReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+    filter: blur(5px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+}
+
+/* ===== CHAUVES-SOURIS BLANCHES ===== */
+
+#bat-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#bat-burst .bat {
+  position: absolute;
+  width: 30px;
+  height: 22px;
+  margin: -11px 0 0 -15px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 6px #ffffffaa);
+  animation: batFlight 1.5s cubic-bezier(.12,.72,.15,1) forwards;
+}
+
+#bat-burst .bat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+@keyframes batFlight {
+  0% {
+    opacity: 0;
+    transform: translate(0,0) scale(.25) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx),var(--dy))
+               scale(var(--scale))
+               rotate(var(--rot));
+  }
+}
+
+/* Respect des préférences de réduction des animations */
+@media (prefers-reduced-motion: reduce) {
+  #wheel-screen {
+    transition-duration: .01ms;
+  }
+  #deck.card-reveal,
+  #bat-burst .bat {
+    animation-duration: .01ms;
+  }
+}
     @media(max-width:520px){#app{padding:18px 14px calc(34px + env(safe-area-inset-bottom))}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.panel{padding:15px}}
   </style>
 </head>
@@ -277,31 +367,235 @@ async function registerPlayer(){
 }
 
 function wheelView(){
-  return `<div class="brand">Killer Party</div><section class="panel wheelwrap"><h1>La roue tourne…</h1><div class="pointer"></div><div class="wheel" id="wheel"></div><p id="spin-message" class="muted">Le destin va choisir pour toi.</p></section>`;
+  return `
+    <div id="wheel-screen">
+      <div class="brand">Killer Party</div>
+      <section class="panel wheelwrap">
+        <h1>La roue tourne…</h1>
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+        <p id="spin-message" class="muted">
+          Le destin va choisir pour toi.
+        </p>
+      </section>
+    </div>
+  `;
+}
+function launchWhiteBats(cardElement) {
+  if (!cardElement) return;
+
+  const rect = cardElement.getBoundingClientRect();
+
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height * 0.4;
+
+  const burst = document.createElement('div');
+  burst.id = 'bat-burst';
+
+  const batSVG = `
+    <svg viewBox="0 0 64 40"
+         xmlns="http://www.w3.org/2000/svg">
+      <path d="
+        M32 16
+        C27 7 20 2 11 3
+        C14 9 13 14 5 14
+        C10 18 9 23 2 27
+        C12 24 18 26 23 34
+        C25 27 28 23 32 22
+        C36 23 39 27 41 34
+        C46 26 52 24 62 27
+        C55 23 54 18 59 14
+        C51 14 50 9 53 3
+        C44 2 37 7 32 16 Z
+      "/>
+    </svg>
+  `;
+
+  for (let i = 0; i < 12; i++) {
+    const bat = document.createElement('span');
+    bat.className = 'bat';
+
+    const angle = -Math.PI / 2
+      + (Math.random() - 0.5) * 2.2;
+
+    const distance = 80 + Math.random() * 120;
+
+    bat.style.left = `${x}px`;
+    bat.style.top = `${y}px`;
+
+    bat.style.setProperty(
+      '--dx',
+      `${Math.cos(angle) * distance}px`
+    );
+
+    bat.style.setProperty(
+      '--dy',
+      `${Math.sin(angle) * distance}px`
+    );
+
+    bat.style.setProperty(
+      '--rot',
+      `${Math.random() * 180 - 90}deg`
+    );
+
+    bat.style.setProperty(
+      '--scale',
+      `${0.7 + Math.random() * 0.8}`
+    );
+
+    bat.style.animationDelay =
+      `${Math.random() * 150}ms`;
+
+    bat.innerHTML = batSVG;
+
+    burst.appendChild(bat);
+  }
+
+  document.body.appendChild(burst);
+
+  setTimeout(() => burst.remove(), 2000);
 }
 async function drawCard(){
-  if(drawBusy) return; drawBusy=true; appRoot.innerHTML=wheelView();
+  if(drawBusy) return;
+
+  drawBusy=true;
+  appRoot.innerHTML=wheelView();
+
   const chosen=await transact(s=>{
-    if(!s.settings.started || s.settings.over) throw Error('La partie n’est pas en cours.');
-    const p=s.roster[meId]; if(!p || !p.registered || p.alive===false) throw Error('Tu n’es pas inscrit(e) ou tu es éliminé(e).');
-    if(p.classicCardId) throw Error('Tu as déjà tiré une carte.');
+    if(!s.settings.started || s.settings.over)
+      throw Error('La partie n’est pas en cours.');
+
+    const p=s.roster[meId];
+
+    if(!p || !p.registered || p.alive===false)
+      throw Error('Tu n’es pas inscrit(e) ou tu es éliminé(e).');
+
+    if(p.classicCardId)
+      throw Error('Tu as déjà tiré une carte.');
+
     const all=Object.values(s.cards);
-    const eligible=all.filter(c=>c.type==='classic' && c.status==='available' && (c.targetMode==='random' || c.targetId) && (c.targetId!==meId));
-    if(!eligible.length) throw Error('Plus de carte classique disponible pour toi. Préviens l’organisateur.');
-    const specialAvailable=all.filter(c=>c.type!=='classic' && c.status==='available');
-    const takeSpecial=specialAvailable.length>0 && Math.random()<SPECIAL_CHANCE;
+
+    const eligible=all.filter(c=>
+      c.type==='classic' &&
+      c.status==='available' &&
+      (c.targetMode==='random' || c.targetId) &&
+      (c.targetId!==meId)
+    );
+
+    if(!eligible.length)
+      throw Error('Plus de carte classique disponible pour toi. Préviens l’organisateur.');
+
+    const specialAvailable=all.filter(c=>
+      c.type!=='classic' && c.status==='available'
+    );
+
+    const takeSpecial=specialAvailable.length>0 &&
+      Math.random()<SPECIAL_CHANCE;
+
     let special=null;
-    if(takeSpecial){special=pick(specialAvailable);special.status='assigned';special.holderId=meId;special.token=uid();p.specialCardId=special.id;}
+
+    if(takeSpecial){
+      special=pick(specialAvailable);
+      special.status='assigned';
+      special.holderId=meId;
+      special.token=uid();
+      p.specialCardId=special.id;
+    }
+
     const c=pick(eligible);
+
     if(c.targetMode==='random' || !c.targetId){
-      const targets=Object.keys(s.roster).filter(id=>id!==meId && s.roster[id].registered && s.roster[id].alive!==false);
-      if(!targets.length) throw Error('Il faut au moins deux participants inscrits.');
+      const targets=Object.keys(s.roster).filter(id=>
+        id!==meId &&
+        s.roster[id].registered &&
+        s.roster[id].alive!==false
+      );
+
+      if(!targets.length)
+        throw Error('Il faut au moins deux participants inscrits.');
+
       c.targetId=pick(targets);
     }
-    c.status='assigned';c.holderId=meId;p.classicCardId=c.id;p.qrToken=uid();
-    addLog(s,{text:`${p.nickname||p.name} a tiré une carte classique${special?' et une carte spéciale':''}.`});
+
+    c.status='assigned';
+    c.holderId=meId;
+    p.classicCardId=c.id;
+    p.qrToken=uid();
+
+    addLog(s,{
+      text:`${p.nickname||p.name} a tiré une carte classique${special?' et une carte spéciale':''}.`
+    });
+
     return {specialType:special?.type||null};
   });
+
+  if(chosen.err){
+    drawBusy=false;
+    render();
+    return alert(chosen.err);
+  }
+
+  /* Première rotation : 3 tours en 6 secondes */
+
+  const wheel=$('#wheel');
+
+  if(wheel){
+    wheel.getBoundingClientRect();
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+
+    wheel.style.transform=
+      `rotate(${360*3+Math.random()*360}deg)`;
+  }
+
+  await wait(6200);
+
+  /* Deuxième rotation si carte spéciale */
+
+  if(chosen.specialType){
+
+    $('#spin-message').textContent=
+      chosen.specialType==='star'
+        ? '⭐ Carte étoile ! La roue repart pour ton action classique…'
+        : '💀 Tête de mort ! La roue repart pour ton action classique…';
+
+    if(wheel){
+      wheel.style.transitionDuration='2.5s';
+      void wheel.offsetWidth;
+
+      wheel.style.transform=
+        `rotate(${360*3+Math.random()*360}deg)`;
+    }
+
+    await wait(2600);
+  }
+
+  /* Disparition progressive de la roue */
+
+  const wheelScreen=$('#wheel-screen');
+
+  if(wheelScreen){
+    wheelScreen.classList.add('is-leaving');
+    await wait(550);
+  }
+
+  /* Apparition de la carte */
+
+  drawBusy=false;
+  render();
+
+  const deck=$('#deck');
+  const cardElement=document.querySelector(
+    '#deck .deck-slide:first-child .panel'
+  );
+
+  if(deck){
+    deck.classList.add('card-reveal');
+  }
+
+  /* Envol des chauves-souris blanches */
+
+  launchWhiteBats(cardElement);
+}
   if(chosen.err){drawBusy=false;render();return alert(chosen.err);}
   const wheel=$('#wheel'); if(wheel){wheel.style.transform=`rotate(${360*3+Math.random()*360}deg)`;}
   await wait(6200);
