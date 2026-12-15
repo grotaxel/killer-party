@@ -160,7 +160,7 @@ function registrationView(){
   return `<div class="brand">Killer Party · Inscription</div><h1>Bienvenue dans le jeu.</h1><p class="muted">Sélectionne ton nom dans la liste préparée par l’organisateur, puis choisis ton pseudo et ton genre d’affichage.</p>
     <section class="panel">
       <label>Ton nom</label><select id="join-name"><option value="">Sélectionner ton nom…</option>${invited.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
-      <label>Ton pseudo</label><input id="join-nick" maxlength="30" placeholder="Ton pseudo pour la soirée">
+      <label>Ton pseudo</label><input id="join-nick" maxlength="30" placeholder="Ex. MarGOAT, B5, l'Eclair jaune du Portugal, Shino, le Bourré du Troca, ...">
       <label>Genre d’affichage</label><select id="join-gender"><option value="x">Neutre / autre</option><option value="f">Féminin</option><option value="m">Masculin</option></select>
       <button class="full" data-do="register">Rejoindre la partie</button>
     </section>`;
