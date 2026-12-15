@@ -667,17 +667,6 @@ if(takeSpecial){
   special.token=uid();
   p.specialCardId=special.id;
 }
-
-    let special=null;
-
-    if(takeSpecial){
-      special=pick(specialAvailable);
-      special.status='assigned';
-      special.holderId=meId;
-      special.token=uid();
-      p.specialCardId=special.id;
-    }
-
     const c=pick(eligible);
 
     if(c.targetMode==='random' || !c.targetId){
