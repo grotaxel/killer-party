@@ -377,7 +377,7 @@ function adminView(){
     <div class="stats"><div class="stat"><strong>${ps.length}</strong><span>Participants prévus</span></div><div class="stat"><strong>${active.length}</strong><span>Inscrits en jeu</span></div><div class="stat"><strong>${classic.length}</strong><span>Cartes classiques</span></div></div>
     ${S.settings.over?`<section class="panel"><h2>Partie terminée</h2>${endView()}<button class="secondary full" data-do="reopen">Rouvrir la partie</button></section>`:''}
     <section class="panel"><h2>1. Participants</h2><p class="muted">Ajoute les personnes attendues avant de leur faire scanner le QR d’inscription.</p><label>Nom du participant</label><input id="new-person" placeholder="Prénom"><button class="full" data-do="add-person">Ajouter le participant</button>
-      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${!p.registered&&!S.settings.started?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
+      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${!S.settings.started && !S.settings.over?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
       <h3>QR code d’inscription</h3><p class="muted">À afficher ou à partager une fois tous les noms ajoutés.</p>${qrMarkup(urlFor(''))}<p class="tiny center">${esc(urlFor(''))}</p>
     </section>
     <section class="panel"><h2>2. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
@@ -825,7 +825,85 @@ appRoot.addEventListener('click', async event=>{
   if(act==='admin-login'){if($('#admin-pin')?.value===ADMIN_PIN){isAdmin=true;render();}else alert('Code incorrect.');}
   if(act==='admin-logout'){isAdmin=false;location.hash='#/';}
   if(act==='add-person') await addPerson();
-  if(act==='delete-person'){const id=b.dataset.person;if(confirm('Retirer ce participant de la liste ?')){await set(ref(db,ROOT_PATH+'/roster/'+id),null);render();}}
+  if(act==='delete-person'){
+  const id=b.dataset.person;
+  const person=S.roster[id];
+
+  if(!person) return alert('Participant introuvable.');
+
+  if(S.settings.started || S.settings.over)
+    return alert('La suppression est uniquement possible avant le lancement.');
+
+  if(!confirm(
+    `Supprimer définitivement ${person.name} de la partie ?`
+  )) return;
+
+  const r=await transact(s=>{
+    if(s.settings.started || s.settings.over)
+      throw Error('La partie a déjà commencé.');
+
+    const p=s.roster[id];
+    if(!p) throw Error('Participant introuvable.');
+
+    // Libérer ses cartes éventuellement attribuées
+    if(p.classicCardId){
+      const c=s.cards[p.classicCardId];
+      if(c){
+        c.status='available';
+        c.holderId='';
+      }
+    }
+
+    if(p.specialCardId){
+      const c=s.cards[p.specialCardId];
+      if(c){
+        c.status='available';
+        c.holderId='';
+        c.token='';
+      }
+    }
+
+    // Nettoyer les cibles classiques
+    Object.values(s.cards).forEach(c=>{
+      if(c.type==='classic' && c.targetId===id){
+        c.targetId='';
+        c.targetMode='random';
+      }
+
+      // Nettoyer les groupes de cibles spéciales
+      if(c.type!=='classic' && c.targetMode==='group'){
+        c.targetIds=(c.targetIds||[])
+          .filter(targetId=>targetId!==id);
+
+        if(c.targetIds.length===0){
+          c.status='cancelled';
+          c.holderId='';
+          c.token='';
+        }
+      }
+    });
+
+    // Suppression définitive du participant
+    delete s.roster[id];
+
+    addLog(s,{
+      text:`${p.name} a été supprimé(e) de la liste des participants par l'organisateur.`
+    });
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  // Nettoyer le navigateur si c'était son propre profil
+  if(meId===id){
+    meId='';
+    localStorage.removeItem('kp2_player');
+  }
+
+  alert(`${person.name} a été supprimé(e) définitivement.`);
+  render();
+}
   if(act==='add-card') await addCard();
   if(act==='random-targets') await randomizeTargets();
   if(act==='start-game') await startGame();
