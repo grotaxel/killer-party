@@ -596,13 +596,7 @@ async function drawCard(){
 
   launchWhiteBats(cardElement);
 }
-  if(chosen.err){drawBusy=false;render();return alert(chosen.err);}
-  const wheel=$('#wheel'); if(wheel){wheel.style.transform=`rotate(${360*3+Math.random()*360}deg)`;}
-  await wait(6200);
-  if(chosen.specialType){$('#spin-message').textContent=chosen.specialType==='star'?'⭐ Carte étoile ! La roue repart pour ton action classique…':'💀 Tête de mort ! La roue repart pour ton action classique…'; if(wheel){wheel.style.transitionDuration='2.5s';wheel.style.transform=`rotate(${360*5+Math.random()*360}deg)`;} await wait(2600);}
-  drawBusy=false;render();
-}
-
+  
 async function capture(victimId, scannedToken){
   const bonus=!!$('#bonus-check')?.checked;
   const r=await transact(s=>{
