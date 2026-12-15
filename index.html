@@ -207,7 +207,7 @@ const defaults = () => ({
 function seedCards(){
   return {
     demo_rhum:{id:'demo_rhum',type:'classic',title:'Le rhum',action:'Fais boire du rhum à ta cible.',bonus:'',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
-    demo_kuduro:{id:'demo_kuduro',type:'classic',title:'Le kuduro',action:'Pendant le kuduro, fais croire à ta cible que l’on tourne dans le sens inverse des aiguilles d’une montre.',bonus:'Tu arrives à convertir tous les danseurs.',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
+    demo_kuduro:{id:'demo_kuduro',type:'classic',title:'Le kuduro',action:'Pendant le kuduro, fais croire à ta cible que l’on tourne dans le sens inverse des aiguilles d’une montre.',bonus:'tu arrives à convertir tous les danseurs.',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
     demo_blague:{id:'demo_blague',type:'classic',title:'La blague',action:'Raconte ta meilleure blague et fais rire ta cible.',bonus:'',targetMode:'random',targetId:'',targetIds:[],status:'available',holderId:''},
     demo_skull:{id:'demo_skull',type:'skull',title:'Tête de mort — prototype',action:'Remplace ce texte par ton défi tête de mort.',bonus:'',targetMode:'all',targetId:'',targetIds:[],status:'available',holderId:''},
     demo_star:{id:'demo_star',type:'star',title:'Étoile — prototype',action:'Remplace ce texte par ton défi étoile.',bonus:'',targetMode:'all',targetId:'',targetIds:[],status:'available',holderId:''}
@@ -270,7 +270,7 @@ function cardHTML(c,p){
     <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
     <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
     <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
-    <div class="detail"><div class="tiny">BONUS</div><p>${c.type!=='classic' ? `+${SPECIAL_POINTS} points si la cible confirme` : c.bonus ? `+${BONUS_POINTS} pt si ${genderText(esc(c.bonus),p)}` : 'Pas de bonus'}</p></div>
+    <div class="detail"><div class="tiny">BONUS</div><p>${c.type!=='classic' ? `+${SPECIAL_POINTS} points si la cible confirme` : c.bonus ? `+${BONUS_POINTS} point si ${genderText(esc(c.bonus),p)}` : 'Pas de bonus'}</p></div>
     ${c.type!=='classic'?`<p class="tiny">Carte spéciale facultative — ${SPECIAL_POINTS} points à la validation.</p>`:''}
   </section>`;
 }
