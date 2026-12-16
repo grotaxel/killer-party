@@ -1472,17 +1472,66 @@ function scanView(token,kind){
 function adminView(){
   if(!isAdmin) return `<div class="brand">Killer Party · Organisateur</div><h1>Administration</h1><section class="panel"><label>Code administrateur</label><input id="admin-pin" type="password" inputmode="numeric" placeholder="Code secret"><button class="full" data-do="admin-login">Accéder au tableau de bord</button></section>`;
   const ps=players(), active=ps.filter(p=>p.registered && p.alive!==false), classic=Object.values(S.cards).filter(c=>c.type==='classic'), specials=Object.values(S.cards).filter(c=>c.type!=='classic');
-  const cardsHtml=Object.values(S.cards).map(c=>{
-    const status=c.status==='available'?'Disponible':c.status==='assigned'?'Attribuée':c.status==='completed'?'Accomplie':'Retirée';
-    const holder=c.holderId&&S.roster[c.holderId]?S.roster[c.holderId].name:'';
-    const target=c.type==='classic'?(S.roster[c.targetId]?.name|| (c.targetMode==='random'?'Aléatoire':'À définir')):c.targetMode==='all'?'Tout le monde':`${(c.targetIds||[]).length} personne(s)`;
-    return `<div class="rowitem"><div class="rowhead"><strong>${esc(c.title)}</strong><span class="tag ${c.status==='completed'?'ok':c.status==='assigned'?'gold':''}">${status}</span></div><div class="tiny">
-  ${c.type==='classic'?'Classique':c.type==='star'?'Étoile':'Tête de mort'}
-  · Cible : ${esc(target)}
-  · Destinataire : ${esc(c.reservedForId ? (S.roster[c.reservedForId]?.name || 'Inconnu') : 'Aléatoire')}
-  ${holder?' · Détenteur : '+esc(holder):''}
-</div><div class="btnrow"><button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button><button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button></div></div>`;
-  }).join('');
+ const cardCategories = [
+{type:'classic', label:'Classiques'},
+{type:'star', label:'Étoiles ⭐'},
+{type:'skull', label:'Têtes de mort 💀'}
+];
+
+const cardsHtml = cardCategories.map(category => {
+const cards = Object.values(S.cards)
+.filter(c => c.type === category.type)
+.sort((a,b) =>
+String(a.title || '').localeCompare(
+String(b.title || ''),
+'fr',
+{sensitivity:'base'}
+)
+);
+
+const cardsList = cards.map(c => {
+  const status = c.status==='available'?'Disponible':
+    c.status==='assigned'?'Attribuée':
+    c.status==='completed'?'Accomplie':'Retirée';
+
+  const holder = c.holderId && S.roster[c.holderId]
+    ? S.roster[c.holderId].name
+    : '';
+
+  const target = c.type==='classic'
+    ? (S.roster[c.targetId]?.name ||
+      (c.targetMode==='random'?'Aléatoire':'À définir'))
+    : c.targetMode==='all'
+      ? 'Tout le monde'
+      : `${(c.targetIds||[]).length} personne(s)`;
+
+  return `<div class="rowitem">
+    <div class="rowhead">
+      <strong>${esc(c.title)}</strong>
+      <span class="tag ${c.status==='completed'?'ok':c.status==='assigned'?'gold':''}">${status}</span>
+    </div>
+    <div class="tiny">
+      Cible : ${esc(target)}
+      · Destinataire : ${esc(c.reservedForId ? (S.roster[c.reservedForId]?.name || 'Inconnu') : 'Aléatoire')}
+      ${holder?' · Détenteur : '+esc(holder):''}
+    </div>
+    <div class="btnrow">
+      <button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button>
+      <button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button>
+    </div>
+  </div>`;
+}).join('');
+
+return `
+  <div class="divider"></div>
+  <div class="rowhead">
+    <h3>${category.label}</h3>
+    <span class="pill">${cards.length} carte(s)</span>
+  </div>
+  ${cardsList || '<p class="tiny muted">Aucune carte dans cette catégorie.</p>'}
+`;
+
+}).join('');
   const log=Object.values(S.log).sort((a,b)=>b.t-a.t).slice(0,100).map(e=>`<div class="rowitem"><div class="tiny">${timeLabel(e.t)}</div>${esc(e.text)}</div>`).join('') || '<p class="muted">Aucun événement pour le moment.</p>';
   const messages=Object.values(S.messages).sort((a,b)=>b.t-a.t).slice(0,8).map(m=>`<div class="rowitem"><span class="tiny">${timeLabel(m.t)}</span><p>${esc(m.text)}</p></div>`).join('') || '<p class="muted">Aucun message envoyé.</p>';
   const targets=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
