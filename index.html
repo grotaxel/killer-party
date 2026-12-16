@@ -175,10 +175,11 @@
   animation: rainbowFlow 3s linear infinite;
   font-weight: 800;
 }
-    /* BOUTON DE NAVIGATION SPÉCIALE : ARC-EN-CIEL FIXE */
+   /* BOUTON SPÉCIALE : CONTOUR ARC-EN-CIEL FIXE */
 
-.deck-nav button.special-tab {
-  border: 2px solid transparent;
+.deck-nav button.special-tab,
+.deck-nav button.special-tab.secondary {
+  border: 2px solid transparent !important;
   background:
     linear-gradient(#30374b, #30374b) padding-box,
     linear-gradient(
@@ -190,25 +191,12 @@
       #4da6ff,
       #b967ff,
       #ff4dca
-    ) border-box;
+    ) border-box !important;
 }
 
-.deck-nav button.special-tab.active {
-  background:
-    linear-gradient(#8a86ff, #8a86ff) padding-box,
-    linear-gradient(
-      90deg,
-      #ff4d4d,
-      #ff9f43,
-      #ffe66d,
-      #4cd964,
-      #4da6ff,
-      #b967ff,
-      #ff4dca
-    ) border-box;
-}
+/* TEXTE SPÉCIALE : ARC-EN-CIEL FIXE */
 
-.rainbow-text-static {
+.deck-nav button.special-tab .rainbow-text-static {
   background: linear-gradient(
     90deg,
     #ff4d4d,
@@ -219,10 +207,10 @@
     #b967ff,
     #ff4dca
   );
-  background-clip: text;
   -webkit-background-clip: text;
-  color: transparent;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
+  color: transparent;
   font-weight: 800;
 }
 
