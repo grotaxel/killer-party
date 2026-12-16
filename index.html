@@ -663,6 +663,77 @@
   border: 2px solid #edcfff;
   box-shadow: 0 0 22px #bb79ff66;
 }
+/* ===== ÉDITEUR DE CARTES ===== */
+
+.card-editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #000b;
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px 12px;
+}
+
+.card-editor {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+  background: linear-gradient(145deg,#242a3a,#171b27);
+  border: 1px solid #59617b;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 70px #000b;
+}
+
+.card-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.card-editor-header h2 {
+  margin: 0;
+}
+
+.card-editor-preview {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #111621;
+}
+
+.card-editor-preview .tiny {
+  margin-bottom: 6px;
+}
+
+.card-editor-preview h3 {
+  font-size: 19px;
+  margin: 5px 0 10px;
+}
+
+.card-editor-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.card-editor-actions button {
+  width: 100%;
+}
+
+@media(max-width:520px) {
+  .card-editor {
+    padding: 15px;
+  }
+}
   </style>
 </head>
 <body>
@@ -2299,6 +2370,205 @@ async function addPerson(){
   const id=uid(); const r=await transact(s=>{s.roster[id]={name,registered:false,alive:true,points:0,nickname:'',gender:'x'};return {ok:true};});
   if(r.err) alert(r.err); else render();
 }
+function closeCardEditor(){
+  document.getElementById('card-editor-overlay')?.remove();
+}
+
+function openCardEditor(cardId){
+
+  if(S.settings.started || S.settings.over){
+    return alert('Le paquet est verrouillé.');
+  }
+
+  const c = S.cards[cardId];
+
+  if(!c){
+    return alert('Carte introuvable.');
+  }
+
+  const roster = players();
+
+  const playerOptions = roster.map(p => `
+    <option value="${esc(p.id)}"
+      ${c.targetId===p.id?'selected':''}>
+      ${esc(p.name)}
+    </option>
+  `).join('');
+
+  const recipientOptions = roster.map(p => `
+    <option value="${esc(p.id)}"
+      ${c.reservedForId===p.id?'selected':''}>
+      ${esc(p.name)}
+    </option>
+  `).join('');
+
+  const groupOptions = roster.map(p => `
+    <option value="${esc(p.id)}"
+      ${(c.targetIds||[]).includes(p.id)?'selected':''}>
+      ${esc(p.name)}
+    </option>
+  `).join('');
+
+  const isClassic = c.type === 'classic';
+
+  appRoot.insertAdjacentHTML('beforeend', `
+    <div class="card-editor-overlay" id="card-editor-overlay">
+
+      <section class="card-editor">
+
+        <div class="card-editor-header">
+          <div>
+            <div class="brand">Killer Party · Atelier de cartes</div>
+            <h2>Modifier la carte</h2>
+          </div>
+          <button class="secondary"
+            data-do="close-card-editor">✕</button>
+        </div>
+
+        <p class="muted">
+          Modifie les caractéristiques de ta carte.
+          Les changements seront enregistrés dans Firebase.
+        </p>
+
+        <label>Type de carte</label>
+        <select id="editor-type">
+          <option value="classic" ${c.type==='classic'?'selected':''}>Classique</option>
+          <option value="star" ${c.type==='star'?'selected':''}>Étoile ⭐</option>
+          <option value="skull" ${c.type==='skull'?'selected':''}>Tête de mort 💀</option>
+        </select>
+
+        <label>Titre</label>
+        <input id="editor-title"
+          maxlength="100"
+          value="${esc(c.title)}"
+          placeholder="Nom de la carte">
+
+        <label>Action</label>
+        <textarea id="editor-action"
+          maxlength="1000"
+          placeholder="Décris précisément le défi...">${esc(c.action)}</textarea>
+
+        <div id="editor-bonus-field"
+          class="${isClassic?'':'hidden'}">
+
+          <label>Bonus</label>
+          <textarea id="editor-bonus"
+            maxlength="500"
+            placeholder="Condition pour gagner le point bonus">${esc(c.bonus||'')}</textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <label>Destinataire</label>
+        <select id="editor-recipient">
+          <option value="">Aléatoire</option>
+          ${recipientOptions}
+        </select>
+
+        <p class="tiny">
+          Si tu sélectionnes un joueur, la carte lui sera réservée.
+        </p>
+
+        <div id="editor-classic-fields"
+          class="${isClassic?'':'hidden'}">
+
+          <label>Cible classique</label>
+          <select id="editor-target">
+            <option value="random"
+              ${c.targetMode==='random'?'selected':''}>
+              Aléatoire au tirage
+            </option>
+            ${playerOptions}
+          </select>
+        </div>
+
+        <div id="editor-special-fields"
+          class="${isClassic?'hidden':''}">
+
+          <label>Cible de la carte spéciale</label>
+          <select id="editor-special-mode">
+            <option value="all"
+              ${c.targetMode==='all'?'selected':''}>
+              Tout le monde
+            </option>
+            <option value="group"
+              ${c.targetMode==='group'?'selected':''}>
+              Groupe sélectionné
+            </option>
+          </select>
+
+          <div id="editor-group-field"
+            class="${c.targetMode==='group'?'':'hidden'}">
+
+            <label>Membres du groupe</label>
+            <select id="editor-targets" multiple size="5">
+              ${groupOptions}
+            </select>
+
+            <p class="tiny">
+              Utilise Ctrl ou Cmd pour sélectionner plusieurs personnes.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-editor-preview">
+          <div class="tiny">APERÇU DU TITRE ET DE L'ACTION</div>
+          <h3 id="editor-preview-title">${esc(c.title)}</h3>
+          <p id="editor-preview-action">${esc(c.action)}</p>
+        </div>
+
+        <div class="card-editor-actions">
+          <button class="secondary"
+            data-do="close-card-editor">
+            Annuler
+          </button>
+
+          <button class="good"
+            data-do="save-card-editor"
+            data-card="${esc(c.id)}">
+            Enregistrer
+          </button>
+        </div>
+
+      </section>
+    </div>
+  `);
+
+  updateCardEditorFields();
+}
+
+function updateCardEditorFields(){
+
+  const type = $('#editor-type')?.value;
+  if(!type) return;
+
+  const classic = type === 'classic';
+
+  $('#editor-classic-fields').classList.toggle('hidden',!classic);
+  $('#editor-special-fields').classList.toggle('hidden',classic);
+  $('#editor-bonus-field').classList.toggle('hidden',!classic);
+
+  const mode = $('#editor-special-mode')?.value;
+
+  $('#editor-group-field')?.classList.toggle(
+    'hidden',
+    classic || mode !== 'group'
+  );
+}
+
+function updateCardEditorPreview(){
+
+  const title = $('#editor-title')?.value || 'Titre de la carte';
+  const action = $('#editor-action')?.value || 'Description de l’action';
+
+  if($('#editor-preview-title')){
+    $('#editor-preview-title').textContent = title;
+  }
+
+  if($('#editor-preview-action')){
+    $('#editor-preview-action').textContent = action;
+  }
+}
 async function duplicateCard(cardId){
   if(S.settings.started){
     return alert('Impossible de dupliquer une carte après le lancement.');
@@ -2877,59 +3147,128 @@ if(act==='send-player-message'){
     const id=b.dataset.card;if(confirm('Supprimer cette carte du paquet ?')){await set(ref(db,ROOT_PATH+'/cards/'+id),null);render();}
   }
   if(act==='edit-card'){
-  const c=S.cards[b.dataset.card];
-  if(!c)return;
+  openCardEditor(b.dataset.card);
+}
 
-  const title=prompt('Titre de la carte :',c.title);
-  if(title===null)return;
+if(act==='close-card-editor'){
+  closeCardEditor();
+}
 
-  const action=prompt('Texte de l’action :',c.action);
-  if(action===null)return;
+if(act==='save-card-editor'){
 
-  const bonus=prompt('Bonus (laisser vide si aucun) :',c.bonus||'');
-  if(bonus===null)return;
+  const id = b.dataset.card;
+  const original = S.cards[id];
 
-  const roster=players();
-  const choices=['0 - Aléatoire',...roster.map((p,i)=>`${i+1} - ${p.name}`)].join('\n');
-
-  const currentIndex=c.reservedForId
-    ? roster.findIndex(p=>p.id===c.reservedForId)+1
-    : 0;
-
-  const recipient=prompt(
-    'Destinataire de la carte :\n'+choices,
-    String(currentIndex)
-  );
-
-  if(recipient===null)return;
-
-  const choice=Number(recipient);
-  if(!Number.isInteger(choice) || choice<0 || choice>roster.length)
-    return alert('Choix de destinataire invalide.');
-
-  const reservedForId=choice===0?'':roster[choice-1].id;
-
-  if(reservedForId){
-    const conflict=Object.values(S.cards).some(other=>
-  other.id!==c.id &&
-  other.type!=='classic' &&
-  c.type!=='classic' &&
-  other.status==='available' &&
-  other.reservedForId===reservedForId
-);
-
-    if(conflict)
-      return alert('Ce joueur a déjà une carte de ce type qui lui est réservée.');
+  if(!original){
+    return alert('Carte introuvable.');
   }
 
-  await update(ref(db,ROOT_PATH+'/cards/'+c.id),{
-    title:title.trim(),
-    action:action.trim(),
-    bonus:bonus.trim(),
-    reservedForId
+  if(S.settings.started || S.settings.over){
+    return alert('Le paquet est verrouillé.');
+  }
+
+  const type = $('#editor-type').value;
+  const title = $('#editor-title').value.trim();
+  const action = $('#editor-action').value.trim();
+  const bonus = $('#editor-bonus').value.trim();
+  const reservedForId = $('#editor-recipient').value;
+
+  if(!title || !action){
+    return alert('Le titre et l’action sont obligatoires.');
+  }
+
+  let targetMode = '';
+  let targetId = '';
+  let targetIds = [];
+
+  if(type === 'classic'){
+
+    const target = $('#editor-target').value;
+
+    targetMode = target === 'random' ? 'random' : 'manual';
+    targetId = target === 'random' ? '' : target;
+
+  }else{
+
+    targetMode = $('#editor-special-mode').value;
+
+    targetIds = targetMode === 'group'
+      ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
+      : [];
+
+    if(targetMode === 'group' && !targetIds.length){
+      return alert('Sélectionne au moins une personne dans le groupe.');
+    }
+  }
+
+  const signature = action
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g,' ');
+
+  const duplicateAction = Object.values(S.cards).some(other =>
+    other.id !== id &&
+    String(other.action || '')
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g,' ') === signature
+  );
+
+  if(duplicateAction){
+    return alert(
+      'Une autre carte possède déjà exactement cette action. Modifie légèrement le texte.'
+    );
+  }
+
+  if(reservedForId && type !== 'classic'){
+
+    const conflict = Object.values(S.cards).some(other =>
+      other.id !== id &&
+      other.type !== 'classic' &&
+      other.status === 'available' &&
+      other.reservedForId === reservedForId
+    );
+
+    if(conflict){
+      return alert(
+        'Ce joueur possède déjà une carte spéciale qui lui est réservée.'
+      );
+    }
+  }
+
+  const r = await transact(s=>{
+
+    if(s.settings.started || s.settings.over){
+      throw Error('Le paquet est verrouillé.');
+    }
+
+    const card = s.cards[id];
+
+    if(!card){
+      throw Error('Carte introuvable.');
+    }
+
+    card.type = type;
+    card.title = title;
+    card.action = action;
+    card.bonus = type === 'classic' ? bonus : '';
+
+    card.reservedForId = reservedForId;
+
+    card.targetMode = targetMode;
+    card.targetId = targetId;
+    card.targetIds = targetIds;
+
+    return {ok:true};
   });
 
-  render();
+  if(r.err){
+    alert(r.err);
+  }else{
+    closeCardEditor();
+    render();
+    alert('Carte enregistrée avec succès !');
+  }
 }
   if(act==='reopen'){await update(ref(db,ROOT_PATH+'/settings'),{over:null});render();}
 });
@@ -2943,9 +3282,31 @@ let touchStartX=null;
 appRoot.addEventListener('pointerdown',e=>{if(e.target.closest('#deck'))touchStartX=e.clientX;});
 appRoot.addEventListener('pointerup',e=>{if(touchStartX===null)return;const delta=e.clientX-touchStartX;touchStartX=null;if(Math.abs(delta)>45){const deck=$('#deck');if(deck)setDeckSlide(Number(deck.dataset.index||0)+(delta<0?1:-1));}});
 appRoot.addEventListener('change',e=>{
+
   if(e.target.id==='card-type'){
-    const special=e.target.value!=='classic';$('#classic-target-fields').classList.toggle('hidden',special);$('#special-target-fields').classList.toggle('hidden',!special);
+    const special=e.target.value!=='classic';
+    $('#classic-target-fields').classList.toggle('hidden',special);
+    $('#special-target-fields').classList.toggle('hidden',!special);
   }
+
+  if(e.target.id==='editor-type'){
+    updateCardEditorFields();
+  }
+
+  if(e.target.id==='editor-special-mode'){
+    updateCardEditorFields();
+  }
+
+});
+appRoot.addEventListener('input',e=>{
+
+  if(
+    e.target.id==='editor-title' ||
+    e.target.id==='editor-action'
+  ){
+    updateCardEditorPreview();
+  }
+
 });
 
 function watchMessages(){
