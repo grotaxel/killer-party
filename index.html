@@ -625,6 +625,8 @@ function render(){
   const r = route(); lastRenderedRoute = r;
   const parts = r.split('/');
   if(r==='admin') appRoot.innerHTML = adminView();
+else if(r==='edit-profile') appRoot.innerHTML = profileEditView();
+else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='s' && parts[1]) appRoot.innerHTML = scanView(parts[1],'special');
   else appRoot.innerHTML = homeView();
@@ -704,6 +706,36 @@ function registrationView(){
     </section>`;
 }
 
+function profileEditView(){
+  const p = myPlayer();
+
+  if(!p || S.settings.started){
+    location.hash = '#/';
+    return '';
+  }
+
+  return `
+    <div class="brand">Killer Party · Mes informations</div>
+    <h1>Modifier mes informations</h1>
+    <p class="muted">Tu peux encore modifier ton pseudo et ton genre d'affichage avant le lancement de la partie.</p>
+
+    <section class="panel">
+      <label>Ton pseudo</label>
+      <input id="edit-nick" maxlength="30" value="${esc(p.nickname || '')}">
+
+      <label>Genre d’affichage</label>
+      <select id="edit-gender">
+        <option value="f" ${p.gender==='f'?'selected':''}>Féminin</option>
+        <option value="m" ${p.gender==='m'?'selected':''}>Masculin</option>
+        <option value="x" ${p.gender==='x'?'selected':''}>Neutre / autre</option>
+      </select>
+
+      <button class="full" data-do="save-profile">Enregistrer</button>
+      <button class="secondary full" data-do="home">Retour sans modifier</button>
+    </section>
+  `;
+}
+
 function rulesView(p){
   return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname || p.name)} !</h1><p class="muted">Voici les règles essentielles avant ton premier tirage.</p>
   <section class="panel"><ol class="rulelist">
@@ -723,7 +755,15 @@ function homeView(){
   if(!p) return registrationView();
   if(S.settings.over) return endView();
   if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ Éliminé(e) ☠️</h1><p>Tu peux maintenant profiter de la soirée sans danger 😏🍹</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
-  if(!S.settings.started) return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname||p.name)}.</h1><section class="panel"><p class="muted">Tu es bien inscrit(e). L’organisateur n’a pas encore lancé la partie.</p><span class="pill">En attente du départ.</span></section>`;
+  if(!S.settings.started) return `
+  <div class="brand">Killer Party</div>
+  <h1>Salut ${esc(p.nickname||p.name)}.</h1>
+  <section class="panel">
+    <p class="muted">Tu es bien inscrit(e). L’organisateur n’a pas encore lancé la partie.</p>
+    <span class="pill">En attente du départ.</span>
+    <button class="secondary full" data-do="edit-profile">Modifier mes informations</button>
+  </section>
+`;
   if(!p.classicCardId) return rulesView(p);
   const c = cardById(p.classicCardId), sp = cardById(p.specialCardId);
   const slides = [
@@ -1700,6 +1740,29 @@ appRoot.addEventListener('click', async event=>{
   const b=event.target.closest('[data-do]');if(!b)return;
   const act=b.dataset.do;
   if(act==='home'){location.hash='#/';}
+  if(act==='edit-profile'){
+  if(S.settings.started) return alert('La partie a déjà commencé.');
+  location.hash='#/edit-profile';
+}
+  if(act==='save-profile'){
+  const nick = $('#edit-nick')?.value.trim();
+  const gender = $('#edit-gender')?.value;
+  if(!nick) return alert('Entre un pseudo.');
+  const r = await transact(s=>{
+    if(s.settings.started)
+  throw Error('La partie a déjà commencé.');
+  const p = s.roster[meId];
+  if(!p || !p.registered)
+    throw Error('Participant introuvable.');
+    p.nickname = nick;
+    p.gender = gender;
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  location.hash='#/';
+}
   if(act==='register') await registerPlayer();
   if(act==='draw') await drawCard();
   if(act==='capture') await capture(b.dataset.victim,b.dataset.token);
