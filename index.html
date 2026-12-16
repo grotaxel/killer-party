@@ -1715,9 +1715,29 @@ async function boot(){
         const initial=defaults();initial.cards=seedCards();set(rootRef,initial).catch(err=>showError(err.message));
         return;
       }
-      S=normalize(raw);watchMessages();
-      const active=document.activeElement;
-      if(!drawBusy && (!active || !['INPUT','TEXTAREA','SELECT'].includes(active.tagName)))render();
+      const previousNoticeId = myPlayer()?.specialNotice?.id || '';
+
+S = normalize(raw);
+watchMessages();
+
+const currentNotice = myPlayer()?.specialNotice;
+const hasNewNotice =
+  currentNotice &&
+  !currentNotice.dismissed &&
+  currentNotice.id !== previousNoticeId;
+
+const active = document.activeElement;
+
+if (
+  !drawBusy &&
+  (
+    hasNewNotice ||
+    !active ||
+    !['INPUT','TEXTAREA','SELECT'].includes(active.tagName)
+  )
+) {
+  render();
+}
     },err=>showError('Firebase refuse l’accès à la base : '+err.message));
   }catch(err){showError('Impossible de démarrer Firebase : '+err.message);}
 }
