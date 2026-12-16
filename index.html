@@ -559,6 +559,20 @@
   display: inline-block;
 
   background-image:
+    /* Flash lumineux — première couche, donc visible */
+    linear-gradient(
+      105deg,
+      transparent 25%,
+      rgba(255,255,255,.25) 38%,
+      rgba(255,255,255,.85) 44%,
+      #ffffff 48%,
+      #ffffff 53%,
+      rgba(255,255,255,.9) 57%,
+      rgba(255,255,255,.25) 64%,
+      transparent 76%
+    ),
+
+    /* Dégradé métallique coloré */
     linear-gradient(
       110deg,
       var(--name-dark) 0%,
@@ -569,26 +583,15 @@
       var(--name-main) 75%,
       var(--name-light) 88%,
       var(--name-dark) 100%
-    ),
-    linear-gradient(
-      105deg,
-      transparent 28%,
-      rgba(255,255,255,.08) 38%,
-      rgba(255,255,255,.65) 44%,
-      #ffffff 48%,
-      #ffffff 52%,
-      rgba(255,255,255,.75) 56%,
-      rgba(255,255,255,.08) 64%,
-      transparent 74%
     );
 
   background-size:
-    100% 100%,
-    300% 100%;
+    300% 100%,
+    100% 100%;
 
   background-position:
-    0 0,
-    100% 0;
+    100% 0,
+    0 0;
 
   background-repeat: no-repeat;
 
@@ -642,12 +645,12 @@
 /* Reflet qui traverse le pseudo de droite à gauche */
 
 @keyframes perkNameShine {
-  0%, 85% {
-    background-position: 0 0, 100% 0;
+ 0%, 81.67% {
+    background-position: 100% 0, 0 0;
   }
 
   100% {
-    background-position: 0 0, -100% 0;
+    background-position: -100% 0, 0 0;
   }
 }
 
