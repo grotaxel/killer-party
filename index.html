@@ -175,7 +175,15 @@
   animation: rainbowFlow 3s linear infinite;
   font-weight: 800;
 }
-   /* BOUTON SPÉCIALE : CONTOUR ARC-EN-CIEL ANIMÉ */
+   /* PROPRIÉTÉ ANIMÉE POUR LE DÉGRADÉ */
+
+@property --rainbow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* BOUTON SPÉCIALE */
 
 .deck-nav button.special-tab,
 .deck-nav button.special-tab.secondary {
@@ -186,15 +194,15 @@
   overflow: visible;
 }
 
-/* Fond violet lorsque le bouton est sélectionné */
+/* Fond lorsque sélectionné */
 
 .deck-nav button.special-tab.active,
 .deck-nav button.special-tab.secondary.active {
   background: var(--accent) !important;
-  color: #10121c !important;
+  color: #ffffff !important;
 }
 
-/* Animation du contour lumineux */
+/* CONTOUR ARC-EN-CIEL ANIMÉ */
 
 .deck-nav button.special-tab::before {
   content: "";
@@ -202,8 +210,9 @@
   inset: -2px;
   padding: 2px;
   border-radius: 14px;
+
   background: conic-gradient(
-    from 0deg,
+    from var(--rainbow-angle),
     #ff4d4d,
     #ff9f43,
     #ffe66d,
@@ -220,18 +229,19 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 
-  animation: rainbowBorderSpin 3s linear infinite;
-  filter: drop-shadow(0 0 3px #ffffff66);
+  animation: rainbowBorderFlow 3s linear infinite;
+
+  filter: drop-shadow(0 0 4px #ffffff88);
   z-index: -1;
 }
 
-@keyframes rainbowBorderSpin {
+@keyframes rainbowBorderFlow {
   to {
-    transform: rotate(360deg);
+    --rainbow-angle: 360deg;
   }
 }
 
-/* TEXTE SPÉCIALE : ARC-EN-CIEL FIXE */
+/* TEXTE ARC-EN-CIEL FIXE */
 
 .deck-nav button.special-tab .rainbow-text-static {
   background: linear-gradient(
@@ -249,12 +259,6 @@
   -webkit-text-fill-color: transparent;
   color: transparent;
   font-weight: 800;
-}
-
-@keyframes rainbowFlow {
-  to {
-    background-position: 300% center;
-  }
 }
   
     /* NOTIFICATION DE TRANSFERT D'UNE CARTE SPECIALE */
