@@ -920,11 +920,184 @@ async function stopQrScanner() {
     stopButton.classList.add('hidden');
   }
 }
+function testView(){
+  if(!TEST_MODE){
+    return `<section class="panel danger">
+      <h1>Mode test désactivé</h1>
+    </section>`;
+  }
+
+  if(!isAdmin){
+    return `<section class="panel">
+      <h1>Accès organisateur nécessaire</h1>
+      <button class="full" data-do="home">Retour</button>
+    </section>`;
+  }
+
+  const masterId = S.settings.testMasterId || '';
+  const master = masterId ? S.roster[masterId] : null;
+  const victims = players().filter(p => p.id !== masterId);
+
+  return `
+    <div class="top">
+      <div>
+        <div class="brand">Killer Party · Tests</div>
+        <h1>Simulation des perks</h1>
+      </div>
+      <button class="secondary" data-do="admin">Retour</button>
+    </div>
+
+    <section class="panel">
+      <h2>Simulation de 25 joueurs</h2>
+      <p class="muted">
+        Génère une partie fictive comprenant TEST MASTER et
+        24 victimes. TEST MASTER possède une cible et peut
+        enchaîner les éliminations.
+      </p>
+
+      <button class="full good" data-do="test-generate">
+        Générer les 25 profils
+      </button>
+
+      ${master ? `
+        <div class="divider"></div>
+        <p><strong>Simulation créée.</strong></p>
+        <p class="tiny">
+          Joueur principal : TEST MASTER<br>
+          Éliminations : ${master.eliminations || 0}<br>
+          Joueurs encore en jeu : ${players().filter(p=>p.alive!==false).length}
+        </p>
+
+        <button class="full" data-do="test-use-master">
+          Utiliser le profil TEST MASTER sur cet appareil
+        </button>
+      ` : ''}
+    </section>
+
+    ${master ? `
+      <section class="panel">
+        <h2>QR codes des victimes</h2>
+        <p class="muted">
+          Scanne ces QR codes avec ton téléphone.
+          Après chaque élimination, le QR code de la victime
+          suivante reste utilisable.
+        </p>
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:12px;
+        ">
+          ${victims.filter(p=>p.alive!==false).map(p=>`
+            <div class="panel center" style="padding:10px;margin:0">
+              <strong>${esc(p.name)}</strong>
+              ${qrMarkup(urlFor('q/'+p.qrToken))}
+              <div class="tiny">QR personnel</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    ` : ''}
+  `;
+}
+
+async function generateTestSimulation(){
+  if(!TEST_MODE) return alert('Mode test désactivé.');
+
+  if(Object.keys(S.roster || {}).length){
+    if(!confirm(
+      'Cela va remplacer toutes les données de la base de test. Continuer ?'
+    )) return;
+  }
+
+  const ids = Array.from({length:25},()=>uid());
+  const masterId = ids[0];
+
+  const roster = {};
+  const cards = {};
+  const targetByPlayer = {};
+  const cardByPlayer = {};
+
+  ids.forEach((id,index)=>{
+    const nextId = ids[(index+1)%ids.length];
+    const cardId = uid();
+
+    roster[id] = {
+      name:index===0 ? 'TEST MASTER' : `TEST VICTIME ${index}`,
+      nickname:index===0 ? 'TEST MASTER' : `VICTIME ${index}`,
+      gender:'x',
+      registered:true,
+      alive:true,
+      points:0,
+      eliminations:0,
+      nameColor:'',
+      cardColor:'',
+      perk8Seen:false,
+      lastPlayerMessageAt:0,
+      specialReceived:false,
+      specialNotice:null,
+      classicCardId:cardId,
+      qrToken:uid(),
+      specialCardId:''
+    };
+
+    cards[cardId] = {
+      id:cardId,
+      type:'classic',
+      title:`Action de test ${index+1}`,
+      action:'Action fictive destinée à tester le système d’élimination.',
+      bonus:'',
+      status:'assigned',
+      holderId:id,
+      targetMode:'manual',
+      targetId:nextId,
+      targetIds:[],
+      reservedForId:'',
+      targetPending:false,
+      token:''
+    };
+
+    targetByPlayer[id] = nextId;
+    cardByPlayer[id] = cardId;
+  });
+
+  const r = await transact(s=>{
+    Object.keys(s).forEach(key=>delete s[key]);
+
+    s.settings = {
+      started:true,
+      over:null,
+      createdAt:Date.now(),
+      startedAt:Date.now(),
+      targetByPlayer,
+      cardByPlayer,
+      drawQueue:[],
+      testMode:true,
+      testMasterId:masterId
+    };
+
+    s.roster = roster;
+    s.cards = cards;
+    s.log = {};
+    s.messages = {};
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  meId = '';
+  localStorage.removeItem('kp2_player');
+
+  alert('Simulation créée : 25 joueurs et 25 cartes.');
+  render();
+}
 function render(){
   if(!S) return;
   const r = route(); lastRenderedRoute = r;
   const parts = r.split('/');
   if(r==='admin') appRoot.innerHTML = adminView();
+else if(r==='test') appRoot.innerHTML = testView();
 else if(r==='edit-profile') appRoot.innerHTML = profileEditView();
 else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
@@ -1184,7 +1357,7 @@ function adminView(){
   const log=Object.values(S.log).sort((a,b)=>b.t-a.t).slice(0,100).map(e=>`<div class="rowitem"><div class="tiny">${timeLabel(e.t)}</div>${esc(e.text)}</div>`).join('') || '<p class="muted">Aucun événement pour le moment.</p>';
   const messages=Object.values(S.messages).sort((a,b)=>b.t-a.t).slice(0,8).map(m=>`<div class="rowitem"><span class="tiny">${timeLabel(m.t)}</span><p>${esc(m.text)}</p></div>`).join('') || '<p class="muted">Aucun message envoyé.</p>';
   const targets=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  return `<div class="top"><div><div class="brand">Killer Party · Organisateur</div><h1>Tableau de bord</h1></div><button class="secondary" data-do="admin-logout">Quitter</button></div>
+  return `<div class="top"><div><div class="brand">Killer Party · Organisateur</div><h1>Tableau de bord</h1></div><div class="btnrow"><button class="secondary" data-do="test-tools">🧪 Tests perks</button><button class="secondary" data-do="admin-logout">Quitter</button></div></div>
     <div class="stats"><div class="stat"><strong>${ps.length}</strong><span>Participants prévus</span></div><div class="stat"><strong>${active.length}</strong><span>Inscrits en jeu</span></div><div class="stat"><strong>${classic.length}</strong><span>Cartes classiques</span></div></div>
     ${S.settings.over?`<section class="panel"><h2>Partie terminée</h2>${endView()}<button class="secondary full" data-do="reopen">Rouvrir la partie</button></section>`:''}
     <section class="panel"><h2>1. Participants</h2><p class="muted">Ajoute les personnes attendues avant de leur faire scanner le QR d’inscription.</p><label>Nom du participant</label><input id="new-person" placeholder="Prénom"><button class="full" data-do="add-person">Ajouter le participant</button>
@@ -2319,6 +2492,30 @@ appRoot.addEventListener('click', async event=>{
     return;
   }
   if(act==='home'){location.hash='#/';}
+  if(act==='admin'){
+  location.hash='#/admin';
+}
+
+if(act==='test-tools'){
+  location.hash='#/test';
+}
+
+if(act==='test-generate'){
+  await generateTestSimulation();
+}
+
+if(act==='test-use-master'){
+  if(!TEST_MODE) return alert('Mode test désactivé.');
+
+  const masterId = S.settings.testMasterId;
+  if(!masterId || !S.roster[masterId]){
+    return alert('Profil TEST MASTER introuvable.');
+  }
+
+  meId = masterId;
+  localStorage.setItem('kp2_player',masterId);
+  location.hash='#/';
+}
   if(act==='edit-profile'){
   if(S.settings.started) return alert('La partie a déjà commencé.');
   location.hash='#/edit-profile';
