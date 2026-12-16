@@ -1075,8 +1075,21 @@ function homeView(){
     ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel special center ${sp.type==='skull'?'skull':''}"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite et créditer tes points.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
   ];
   const nameColor = PERK_COLORS[p.nameColor]?.name || '';
-  return `<div class="top"><div><div class="brand">Killer Party</div><h1 style="${nameColor ? `color:${nameColor}` : ''}">${esc(p.nickname||p.name)}</h1></div>
-    <div class="deck" id="deck" data-index="0"><div class="deck-track" id="deck-track">${slides.join('')}</div></div>
+return `
+  <div class="top">
+    <div>
+      <div class="brand">Killer Party</div>
+      <h1 style="${nameColor ? `color:${nameColor}` : ''}">
+        ${esc(p.nickname||p.name)}
+      </h1>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" data-index="0">
+    <div class="deck-track" id="deck-track">
+      ${slides.join('')}
+    </div>
+  </div>
     ${sp ? `<div class="deck-nav">
   <button class="active secondary" data-do="slide" data-index="0">Classique</button>
   <button class="secondary special-tab" data-do="slide" data-index="1">
