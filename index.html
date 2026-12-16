@@ -1058,10 +1058,21 @@ if(takeSpecial){
   });
 
   if (chosen.err) {
-    drawBusy = false;
-    render();
-    return alert(chosen.err);
-  }
+
+  // Retirer la demande de tirage qui vient d'échouer.
+  await transact(s => {
+    s.settings.drawQueue =
+      (s.settings.drawQueue || []).filter(
+        q => q.id !== requestId
+      );
+    return {ok:true};
+  });
+
+  drawBusy = false;
+  render();
+
+  return alert(chosen.err);
+}
 
   // Animation de la roue : uniquement lorsque le joueur est en tête.
   const wheel = $('#wheel');
