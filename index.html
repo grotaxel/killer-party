@@ -74,6 +74,8 @@
   }
 }
 
+    
+
 /* ===== EFFETS ALEATOIRES ===== */
 
 #reveal-fx {
@@ -357,6 +359,11 @@
     transform: scale(1) rotate(0);
   }
 }
+    .special-title-emoji {
+  font-size: 1.6em;
+  vertical-align: -0.12em;
+  display: inline-block;
+}
     @media(max-width:520px){#app{padding:18px 14px calc(34px + env(safe-area-inset-bottom))}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.panel{padding:15px}}
   </style>
 </head>
@@ -617,7 +624,11 @@ function genderText(text,p){
 }
 function cardHTML(c,p){
   if(!c) return '<div class="panel"><p>Carte introuvable.</p></div>';
-  const typeName = c.type==='classic'?'Action classique':c.type==='star'?'Carte étoile ⭐':'Carte tête de mort 💀';
+  const typeName = c.type==='classic'
+  ? 'Action classique'
+  : c.type==='star'
+    ? 'Carte étoile <span class="special-title-emoji">⭐</span>'
+    : 'Carte tête de mort <span class="special-title-emoji">💀</span>';
   const target = c.type==='classic' ? (S.roster[c.targetId]?.name || 'Cible à définir') : c.targetMode==='all' ? 'Tout le monde' : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir';
   return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='skull'?'skull':''}">    <div class="card-label">${typeName}</div>
     <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
