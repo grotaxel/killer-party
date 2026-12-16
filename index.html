@@ -1517,6 +1517,7 @@ const cardsList = cards.map(c => {
     </div>
     <div class="btnrow">
       <button class="secondary" data-do="edit-card" data-card="${esc(c.id)}">Modifier</button>
+      <button class="secondary" data-do="duplicate-card" data-card="${esc(c.id)}">Dupliquer</button>
       <button class="danger" data-do="delete-card" data-card="${esc(c.id)}" ${c.status==='assigned'?'disabled':''}>Supprimer</button>
     </div>
   </div>`;
@@ -2298,6 +2299,59 @@ async function addPerson(){
   const id=uid(); const r=await transact(s=>{s.roster[id]={name,registered:false,alive:true,points:0,nickname:'',gender:'x'};return {ok:true};});
   if(r.err) alert(r.err); else render();
 }
+async function duplicateCard(cardId){
+  if(S.settings.started){
+    return alert('Impossible de dupliquer une carte après le lancement.');
+  }
+
+  const original = S.cards[cardId];
+  if(!original){
+    return alert('Carte introuvable.');
+  }
+
+  if(!confirm(`Créer une copie de « ${original.title} » ?`)){
+    return;
+  }
+
+  const newId = uid();
+
+  const r = await transact(s => {
+    if(s.settings.started){
+      throw Error('La partie vient d’être lancée. Duplication impossible.');
+    }
+
+    const source = s.cards[cardId];
+    if(!source){
+      throw Error('La carte originale est introuvable.');
+    }
+
+    if(s.cards[newId]){
+      throw Error('Identifiant déjà utilisé.');
+    }
+
+    const copy = {
+      ...source,
+      id: newId,
+      title: `${source.title} (copie)`,
+      status: 'available',
+      holderId: '',
+      token: '',
+      targetPending: false,
+      reservedForId: ''
+    };
+
+    s.cards[newId] = copy;
+
+    return {ok:true};
+  });
+
+  if(r.err){
+    alert(r.err);
+  }else{
+    render();
+    alert('Carte dupliquée ! Tu peux maintenant modifier la copie.');
+  }
+}
 async function addCard(){
   if(S.settings.started) return alert('Le paquet est verrouillé une fois la partie lancée.');
   const type=$('#card-type').value, title=$('#card-title').value.trim(), action=$('#card-action').value.trim(), bonus=$('#card-bonus').value.trim();
@@ -2816,6 +2870,9 @@ if(act==='send-player-message'){
   ).catch(err => alert(err.message));
 }
   if(act==='slide') setDeckSlide(Number(b.dataset.index||0));
+  if(act==='duplicate-card'){
+  await duplicateCard(b.dataset.card);
+}
   if(act==='delete-card'){
     const id=b.dataset.card;if(confirm('Supprimer cette carte du paquet ?')){await set(ref(db,ROOT_PATH+'/cards/'+id),null);render();}
   }
