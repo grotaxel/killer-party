@@ -571,14 +571,16 @@
       var(--name-dark) 100%
     ),
     linear-gradient(
-      105deg,
-      transparent 30%,
-      rgba(255,255,255,.15) 40%,
-      rgba(255,255,255,1) 48%,
-      rgba(255,255,255,1) 52%,
-      rgba(255,255,255,.2) 60%,
-      transparent 70%
-    );
+  105deg,
+  transparent 28%,
+  rgba(255,255,255,.08) 38%,
+  rgba(255,255,255,.65) 44%,
+  #ffffff 48%,
+  #ffffff 52%,
+  rgba(255,255,255,.75) 56%,
+  rgba(255,255,255,.08) 64%,
+  transparent 74%
+);
 
   background-size:
     100% 100%,
@@ -597,7 +599,8 @@
   color: transparent;
   -webkit-text-fill-color: transparent;
 
-  animation: perkNameShine 10s linear infinite;
+  animation: perkNameShine 6s linear infinite;
+filter: drop-shadow(0 0 3px rgba(255,255,255,.35));
 }
 
 /* Rouge sang */
@@ -638,7 +641,7 @@
 /* Reflet qui traverse le pseudo de droite à gauche */
 
 @keyframes perkNameShine {
-  0%, 72% {
+  0%, 85% {
     background-position: 0 0, 100% 0;
   }
 
