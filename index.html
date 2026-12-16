@@ -822,7 +822,8 @@ function cardHTML(c,p){
     : '';
 
 return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='skull'?'skull':''} ${cardColorClass}">
-    <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
+    <div class="card-label">${typeName}</div>
+    <h2 style="margin:8px 0">${esc(c.title || '')}</h2>
     <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
     <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
     <div class="detail"><div class="tiny">BONUS</div><p>${c.type!=='classic' ? `+${SPECIAL_POINTS} points si la cible confirme` : c.bonus ? `+${BONUS_POINTS} point si ${genderText(esc(c.bonus),p)}` : 'Pas de bonus'}</p></div>
