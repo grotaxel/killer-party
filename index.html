@@ -10,7 +10,29 @@
     :root{color-scheme:dark;--bg:#11131b;--panel:#1b1f2c;--panel2:#242a3a;--text:#f4f5fa;--muted:#a8afc2;--line:#343b50;--accent:#8a86ff;--danger:#ff647c;--good:#5bd6a2;--gold:#e7bc65;--shadow:0 12px 35px #0005}
     *{box-sizing:border-box} body{margin:0;background:#000114;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
     #app{max-width:760px;margin:0 auto;padding:24px 18px calc(42px + env(safe-area-inset-bottom))} h1{font-size:clamp(27px,6vw,36px);line-height:1.12;margin:6px 0 12px} h2{font-size:19px;margin:25px 0 10px} h3{font-size:16px;margin:12px 0 7px} p{margin:8px 0}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}.panel{background:linear-gradient(145deg,#202536,#191d29);border:1px solid var(--line);border-radius:19px;padding:17px;margin:14px 0;box-shadow:var(--shadow)}.panel.special{border-color:#a88b4e;background:linear-gradient(145deg,#383025,#211f24)}.panel.danger{border-color:#713b4b}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}.panel{background:linear-gradient(145deg,#202536,#191d29);border:1px solid var(--line);border-radius:19px;padding:17px;margin:14px 0;box-shadow:var(--shadow)}.panel.special{border-color:#a88b4e;background:linear-gradient(145deg,#383025,#211f24)}/* CARTES TÊTE DE MORT — ARGENT MÉTALLISÉ */
+.panel.special.skull {
+  border: 1px solid #C5CCD6;
+  background: linear-gradient(
+    145deg,
+    #626D7B,
+    #414A57 55%,
+    #303844
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    var(--shadow);
+}
+
+/* Titre argenté */
+.panel.special.skull .card-label {
+  color: #E5E9EF;
+}
+
+/* Séparateurs métalliques */
+.panel.special.skull .detail {
+  border-color: #8993A1;
+}.panel.danger{border-color:#713b4b}
     label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#121621;color:var(--text);font:inherit;outline:none}textarea{min-height:82px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #8a86ff22}
     button,.button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#10121c;font:inherit;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}button.secondary,.button.secondary{background:#30374b;color:var(--text);border:1px solid #48516a}button.danger{background:#8c3349;color:white}button.good{background:var(--good);color:#082218}button:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow>*{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:12px;background:#111621;border:1px solid var(--line);border-radius:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
     .pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}.qr{background:white;border-radius:13px;padding:12px;width:max-content;max-width:100%;margin:12px auto}.qr canvas,.qr img{display:block;max-width:100%}.center{text-align:center}.rulelist{padding-left:22px;color:var(--muted)}.rulelist li{padding:4px 0}.card-label{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.special .card-label{color:var(--gold)}.card-action{font-size:20px;line-height:1.35;font-weight:700;margin:12px 0}.detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wheelwrap{text-align:center;padding:15px 0}.wheel{width:min(72vw,290px);height:min(72vw,290px);margin:10px auto 16px;border:8px solid #33394c;border-radius:50%;background:conic-gradient(#4b49a7 0 30deg,#318f82 30deg 60deg,#c58b36 60deg 90deg,#4b49a7 90deg 120deg,#318f82 120deg 150deg,#242a3a 150deg 180deg,#4b49a7 180deg 210deg,#318f82 210deg 240deg,#c58b36 240deg 270deg,#4b49a7 270deg 300deg,#318f82 300deg 330deg,#242a3a 330deg 360deg);box-shadow:0 0 0 4px #151925,0 14px 40px #0008;position:relative;transition:transform 6s cubic-bezier(.12,.72,.08,1)}.wheel:after{content:"";position:absolute;inset:38%;background:#151925;border:4px solid #59617b;border-radius:50%}.pointer{width:0;height:0;margin:0 auto -8px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);position:relative;z-index:2}
@@ -588,8 +610,7 @@ function cardHTML(c,p){
   if(!c) return '<div class="panel"><p>Carte introuvable.</p></div>';
   const typeName = c.type==='classic'?'Action classique':c.type==='star'?'Carte étoile ⭐':'Carte tête de mort 💀';
   const target = c.type==='classic' ? (S.roster[c.targetId]?.name || 'Cible à définir') : c.targetMode==='all' ? 'Tout le monde' : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir';
-  return `<section class="panel ${c.type==='classic'?'':'special'}">
-    <div class="card-label">${typeName}</div>
+  return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='skull'?'skull':''}">    <div class="card-label">${typeName}</div>
     <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
     <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
     <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
