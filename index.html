@@ -402,6 +402,18 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-3);
 const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Messages prédéfinis envoyés par le maître du jeu
+const MESSAGE_PRESETS = [
+  "Quelqu'un vient de commettre une erreur. Mais qui ?",
+  "Une personne parmi vous n'est peut-être pas celle qu'elle prétend être.",
+  "La situation vient de prendre une tournure inattendue...",
+  "Méfiez-vous des apparences. Certaines choses vous échappent.",
+  "Quelqu'un vient de recevoir une information que vous ignorez."
+];
+
+// Nombre aléatoire de destinataires par message
+const MESSAGE_GROUP_MIN = 2;
+const MESSAGE_GROUP_MAX = 5;
 const urlFor = path => location.origin + location.pathname + (path ? '#/' + path : '#/');
 const timeLabel = ms => new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 let db, rootRef, S = null, isAdmin = false, drawBusy = false, resultHTML = null;
@@ -987,8 +999,41 @@ function adminView(){
       <button class="secondary full" data-do="end-game" ${!S.settings.started || S.settings.over?'disabled':''}>Terminer la soirée et compter les points</button>
       <button class="danger full" data-do="reset-game">Réinitialiser la partie et les scores</button>
     </section>
-    <section class="panel"><h2>4. Envoyer un message aux joueurs</h2><p class="muted">Message manuel envoyé immédiatement aux joueurs dont le site est ouvert. Aucun envoi automatique.</p>
-      <textarea id="broadcast-text" maxlength="220" placeholder="Ex. Quelqu’un est tombé… Tu es peut-être le prochain."></textarea><button class="full" data-do="send-message">Envoyer le message</button><h3>Messages récents</h3>${messages}
+    <section class="panel">
+  <h2>4. Envoyer un message aux joueurs</h2>
+
+  <p class="muted">
+    Chaque message est envoyé à un groupe aléatoire de participants.
+    Les autres joueurs ne le reçoivent pas.
+  </p>
+
+  <div class="btnrow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+    ${MESSAGE_PRESETS.map((msg,i)=>`
+      <button class="secondary"
+        data-do="send-message"
+        data-message-index="${i}">
+        ${i+1}
+      </button>
+    `).join('')}
+  </div>
+
+  <h3>Messages prédéfinis</h3>
+
+  ${MESSAGE_PRESETS.map((msg,i)=>`
+    <div class="rowitem">
+      <strong>${i+1}.</strong> ${esc(msg)}
+    </div>
+  `).join('')}
+
+  <h3>Messages récents</h3>
+  ${messages}
+
+  <div class="notice">
+    Les destinataires sont sélectionnés aléatoirement parmi les joueurs
+    encore en jeu. Le message apparaît uniquement dans leur application
+    si celle-ci est ouverte.
+  </div>
+</section>
       <div class="notice">Cette première version affiche les messages dans l’application. Elle ne réveille pas un téléphone dont le navigateur est fermé. Le push système pourra être ajouté séparément.</div>
     </section>
     <section class="panel"><h2>5. Classement et journal</h2><table class="table"><tr><th>Joueur</th><th>Statut</th><th>Points</th></tr>${rankPlayers().map(p=>`<tr><td>${esc(p.nickname||p.name)}<div class="tiny">${esc(p.name)}</div></td><td>${p.alive===false?'Éliminé':p.registered?'En jeu':'Non inscrit'}</td><td>${p.points||0}</td></tr>`).join('')}</table><h3>Historique</h3>${log}</section>
@@ -1806,10 +1851,65 @@ classics.forEach(c => {
     render();
   }
 }
-async function sendMessage(){
-  const text=$('#broadcast-text')?.value.trim();if(!text)return alert('Écris un message avant de l’envoyer.');
-  const id=uid();const r=await transact(s=>{s.messages[id]={id,text,t:Date.now(),by:'admin',audience:'all'};return {ok:true};});
-  if(r.err) alert(r.err); else {alert('Message envoyé aux joueurs connectés.');render();}
+async function sendMessage(index){
+
+  const text = MESSAGE_PRESETS[index];
+
+  if(!text) return alert('Message introuvable.');
+
+  const id = uid();
+
+  const r = await transact(s => {
+
+    // Participants encore inscrits et en jeu
+    const eligible = Object.entries(s.roster || {})
+      .filter(([playerId,p]) =>
+        p.registered && p.alive !== false
+      )
+      .map(([playerId]) => playerId);
+
+    if(!eligible.length){
+      throw Error('Aucun participant disponible.');
+    }
+
+    // Mélange aléatoire des participants
+    const shuffled = [...eligible];
+
+    for(let i = shuffled.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    // Détermination aléatoire de la taille du groupe
+    const min = Math.min(MESSAGE_GROUP_MIN, eligible.length);
+    const max = Math.min(MESSAGE_GROUP_MAX, eligible.length);
+
+    const groupSize = Math.floor(
+      Math.random() * (max - min + 1)
+    ) + min;
+
+    // Sélection des destinataires
+    const recipientIds = shuffled.slice(0, groupSize);
+
+    // Enregistrement du message
+    s.messages[id] = {
+      id,
+      text,
+      t: Date.now(),
+      by: 'admin',
+      audience: 'selected',
+      recipientIds
+    };
+
+    return {ok:true, count:recipientIds.length};
+  });
+
+  if(r.err){
+    alert(r.err);
+  } else {
+    alert('Message envoyé à ' + r.count + ' participant(s).');
+    render();
+  }
 }
 async function endGame(){
   if(!confirm('Terminer la soirée et calculer le classement ?'))return;
@@ -1976,7 +2076,9 @@ appRoot.addEventListener('click', async event=>{
   if(act==='add-card') await addCard();
   if(act==='random-targets') await randomizeTargets();
   if(act==='start-game') await startGame();
-  if(act==='send-message') await sendMessage();
+  if(act==='send-message'){
+    await sendMessage(Number(b.dataset.messageIndex));
+  }
   if(act==='end-game') await endGame();
   if(act==='reset-game') await resetGame();
   if(act==='dismiss-toast'){liveToast=null;render();}
@@ -2068,7 +2170,14 @@ function watchMessages(){
   const latest=msgs[msgs.length-1];
   if(latest.id===latestMessageId)return;
   latestMessageId=latest.id;
-  if(latest.t>pageOpenedAt && !route().startsWith('admin') && (latest.audience==='all' || latest.audience===meId)){
+  if(
+  latest.t > pageOpenedAt &&
+  !route().startsWith('admin') &&
+  (
+    latest.audience === 'all' ||
+    (latest.recipientIds || []).includes(meId)
+  )
+){
     liveToast={text:latest.text,id:latest.id};
   }
 }
