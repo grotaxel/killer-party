@@ -734,6 +734,33 @@
     padding: 15px;
   }
 }
+/* ===== APERÇU RÉEL DES CARTES ===== */
+
+#editor-card-render {
+  margin-top: 15px;
+}
+
+#editor-card-render > .panel {
+  margin: 0;
+  width: 100%;
+}
+
+.editor-perk-buttons {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+}
+
+.editor-perk-buttons button {
+  min-height: 42px;
+  font-size: 13px;
+}
+
+.editor-perk-buttons button.active {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px #ffffff35;
+  background: #505978;
+  color: white;
+}
   </style>
 </head>
 <body>
@@ -1189,7 +1216,12 @@ function cardHTML(c,p){
   : c.type==='star'
     ? 'Carte étoile <span class="special-title-emoji">⭐</span>'
     : 'Carte tête de mort <span class="special-title-emoji">💀</span>';
-  const target = c.type==='classic' ? (S.roster[c.targetId]?.name || 'Cible à définir') : c.targetMode==='all' ? 'Tout le monde' : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir';
+  const target = c.previewTarget ||
+  (c.type==='classic'
+    ? (S.roster[c.targetId]?.name || 'Cible à définir')
+    : c.targetMode==='all'
+      ? 'Tout le monde'
+      : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir');
   const cardColorClass =
   c.type === 'classic' && PERK_COLORS[p?.cardColor]
     ? `player-card-${p.cardColor}`
@@ -2512,10 +2544,51 @@ function openCardEditor(cardId){
         </div>
 
         <div class="card-editor-preview">
-          <div class="tiny">APERÇU DU TITRE ET DE L'ACTION</div>
-          <h3 id="editor-preview-title">${esc(c.title)}</h3>
-          <p id="editor-preview-action">${esc(c.action)}</p>
-        </div>
+
+  <div class="tiny">APERÇU EN CONDITIONS RÉELLES</div>
+
+  <div id="editor-perk-preview-controls"
+       class="${isClassic?'':'hidden'}">
+
+    <p class="tiny">Apparence de la carte :</p>
+
+    <div class="btnrow editor-perk-buttons">
+
+      <button type="button"
+        class="secondary active"
+        data-do="preview-perk-card"
+        data-perk-color="">
+        Normal
+      </button>
+
+      <button type="button"
+        class="secondary"
+        data-do="preview-perk-card"
+        data-perk-color="rose">
+        🔴 Rouge
+      </button>
+
+      <button type="button"
+        class="secondary"
+        data-do="preview-perk-card"
+        data-perk-color="blue">
+        🟢 Vert
+      </button>
+
+      <button type="button"
+        class="secondary"
+        data-do="preview-perk-card"
+        data-perk-color="purple">
+        🟡 Or
+      </button>
+
+    </div>
+
+  </div>
+
+  <div id="editor-card-render"></div>
+
+</div>
 
         <div class="card-editor-actions">
           <button class="secondary"
@@ -2535,6 +2608,7 @@ function openCardEditor(cardId){
   `);
 
   updateCardEditorFields();
+  updateCardEditorPreview();
 }
 
 function updateCardEditorFields(){
@@ -2558,16 +2632,74 @@ function updateCardEditorFields(){
 
 function updateCardEditorPreview(){
 
-  const title = $('#editor-title')?.value || 'Titre de la carte';
-  const action = $('#editor-action')?.value || 'Description de l’action';
+  const preview = $('#editor-card-render');
+  if(!preview) return;
 
-  if($('#editor-preview-title')){
-    $('#editor-preview-title').textContent = title;
+  const type = $('#editor-type').value;
+  const title = $('#editor-title').value.trim() || 'Titre de la carte';
+  const action = $('#editor-action').value.trim() || 'Description de l’action';
+  const bonus = $('#editor-bonus')?.value.trim() || '';
+
+  const selectedPerk = preview.dataset.perkColor || '';
+
+  let targetMode = '';
+  let targetId = '';
+  let targetIds = [];
+  let previewTarget = '';
+
+  if(type === 'classic'){
+
+    const target = $('#editor-target').value;
+
+    targetMode = target === 'random' ? 'random' : 'manual';
+    targetId = target === 'random' ? '' : target;
+
+    previewTarget = target === 'random'
+      ? 'Cible aléatoire'
+      : S.roster[target]?.name || 'Cible à définir';
+
+  }else{
+
+    targetMode = $('#editor-special-mode').value;
+
+    targetIds = targetMode === 'group'
+      ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
+      : [];
+
+    previewTarget = targetMode === 'all'
+      ? 'Tout le monde'
+      : targetIds.map(id=>S.roster[id]?.name || '').filter(Boolean).join(', ') || 'Groupe à définir';
   }
 
-  if($('#editor-preview-action')){
-    $('#editor-preview-action').textContent = action;
-  }
+  const previewCard = {
+    id:'editor-preview',
+    type,
+    title,
+    action,
+    bonus,
+    targetMode,
+    targetId,
+    targetIds,
+    previewTarget
+  };
+
+  const previewPlayer = {
+    gender:'x',
+    cardColor:type === 'classic' ? selectedPerk : ''
+  };
+
+  preview.innerHTML = cardHTML(previewCard,previewPlayer);
+
+  $('#editor-perk-preview-controls')
+    ?.classList.toggle('hidden',type !== 'classic');
+
+  document.querySelectorAll('[data-do="preview-perk-card"]')
+    .forEach(button=>{
+      button.classList.toggle(
+        'active',
+        button.dataset.perkColor === selectedPerk
+      );
+    });
 }
 async function duplicateCard(cardId){
   if(S.settings.started){
@@ -3149,7 +3281,16 @@ if(act==='send-player-message'){
   if(act==='edit-card'){
   openCardEditor(b.dataset.card);
 }
+if(act==='preview-perk-card'){
 
+  const preview = $('#editor-card-render');
+
+  if(preview){
+    preview.dataset.perkColor = b.dataset.perkColor || '';
+    updateCardEditorPreview();
+  }
+
+}
 if(act==='close-card-editor'){
   closeCardEditor();
 }
@@ -3296,14 +3437,23 @@ appRoot.addEventListener('change',e=>{
   if(e.target.id==='editor-special-mode'){
     updateCardEditorFields();
   }
+    if([
+    'editor-type',
+    'editor-target',
+    'editor-special-mode',
+    'editor-targets'
+  ].includes(e.target.id)){
+    updateCardEditorPreview();
+  }
 
 });
 appRoot.addEventListener('input',e=>{
 
-  if(
-    e.target.id==='editor-title' ||
-    e.target.id==='editor-action'
-  ){
+  if([
+    'editor-title',
+    'editor-action',
+    'editor-bonus'
+  ].includes(e.target.id)){
     updateCardEditorPreview();
   }
 
