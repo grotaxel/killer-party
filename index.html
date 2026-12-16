@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#171a24">
   <title>Killer Party — V2</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root{color-scheme:dark;--bg:#11131b;--panel:#1b1f2c;--panel2:#242a3a;--text:#f4f5fa;--muted:#a8afc2;--line:#343b50;--accent:#8a86ff;--danger:#ff647c;--good:#5bd6a2;--gold:#e7bc65;--shadow:0 12px 35px #0005}
     *{box-sizing:border-box} body{margin:0;background:#000114;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -640,6 +641,89 @@ function cardHTML(c,p){
 }
 
 function route(){ return location.hash.replace(/^#\/?/,''); }
+let qrScanner = null;
+
+async function startQrScanner() {
+  const reader = document.getElementById('qr-reader');
+  const stopButton = document.getElementById('stop-scanner');
+
+  if (!reader || !window.Html5Qrcode) {
+    alert("Le scanner n'a pas pu être chargé.");
+    return;
+  }
+
+  reader.classList.remove('hidden');
+  stopButton.classList.remove('hidden');
+
+  if (qrScanner) return;
+
+  qrScanner = new Html5Qrcode("qr-reader");
+
+  try {
+    await qrScanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
+      async (decodedText) => {
+        let scannedRoute;
+
+        try {
+          const scannedUrl = new URL(decodedText);
+          scannedRoute = scannedUrl.hash.replace(/^#\/?/, '');
+        } catch {
+          alert("Ce QR code n'est pas reconnu.");
+          return;
+        }
+
+        // On accepte uniquement les QR de validation Killer Party.
+        if (!/^(q|s)\/[^/]+$/.test(scannedRoute)) {
+          alert("Ce QR code ne correspond pas à une validation Killer Party.");
+          return;
+        }
+
+        await stopQrScanner();
+
+        // Navigation interne : aucun nouvel onglet ni rechargement complet.
+        location.hash = '#/' + scannedRoute;
+      },
+      () => {}
+    );
+
+  } catch (error) {
+    await stopQrScanner();
+    alert("Impossible d'accéder à la caméra. Vérifie les autorisations de ton navigateur.");
+    console.error(error);
+  }
+}
+
+async function stopQrScanner() {
+  if (qrScanner) {
+    try {
+      if (qrScanner.isScanning) {
+        await qrScanner.stop();
+      }
+      await qrScanner.clear();
+    } catch (error) {
+      console.warn("Arrêt du scanner :", error);
+    }
+
+    qrScanner = null;
+  }
+
+  const reader = document.getElementById('qr-reader');
+  const stopButton = document.getElementById('stop-scanner');
+
+  if (reader) {
+    reader.classList.add('hidden');
+    reader.innerHTML = '';
+  }
+
+  if (stopButton) {
+    stopButton.classList.add('hidden');
+  }
+}
 function render(){
   if(!S) return;
   const r = route(); lastRenderedRoute = r;
@@ -798,7 +882,15 @@ function homeView(){
     <span class="rainbow-text-static">${sp.status==='completed'?'Spéciale ✓':'Spéciale'}</span>
   </button>
 </div>`:''}
-    <section class="panel"><div class="rowhead"><strong>Ta situation</strong><span class="tag ok">En jeu</span></div><p class="muted">Garde ton QR personnel accessible. Après une élimination, vérifie que ton action et ton QR code ont bien changé.</p></section>`;
+    <section class="panel"><div class="rowhead"><strong>Ta situation</strong><span class="tag ok">En jeu</span></div><p class="muted">Garde ton QR personnel accessible. Après une élimination, vérifie que ton action et ton QR code ont bien changé.</p></section>
+
+<section class="panel center">
+  <h2>Scanner un joueur</h2>
+  <p class="muted">Scanne le QR code de la personne concernée pour accéder à la validation.</p>
+  <button class="full" data-do="start-scanner">📷 Scanner un QR code</button>
+  <div id="qr-reader" class="hidden" style="margin-top:15px;width:100%;"></div>
+  <button class="secondary full hidden" id="stop-scanner" data-do="stop-scanner">Fermer le scanner</button>
+</section>`;
 }
 
 function endView(){
@@ -1759,6 +1851,15 @@ Object.values(fresh.cards).forEach(c => {
 appRoot.addEventListener('click', async event=>{
   const b=event.target.closest('[data-do]');if(!b)return;
   const act=b.dataset.do;
+  if(act==='start-scanner') {
+    await startQrScanner();
+    return;
+  }
+
+  if(act==='stop-scanner') {
+    await stopQrScanner();
+    return;
+  }
   if(act==='home'){location.hash='#/';}
   if(act==='edit-profile'){
   if(S.settings.started) return alert('La partie a déjà commencé.');
