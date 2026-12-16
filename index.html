@@ -175,6 +175,56 @@
   animation: rainbowFlow 3s linear infinite;
   font-weight: 800;
 }
+    /* BOUTON DE NAVIGATION SPÉCIALE : ARC-EN-CIEL FIXE */
+
+.deck-nav button.special-tab {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#30374b, #30374b) padding-box,
+    linear-gradient(
+      90deg,
+      #ff4d4d,
+      #ff9f43,
+      #ffe66d,
+      #4cd964,
+      #4da6ff,
+      #b967ff,
+      #ff4dca
+    ) border-box;
+}
+
+.deck-nav button.special-tab.active {
+  background:
+    linear-gradient(#8a86ff, #8a86ff) padding-box,
+    linear-gradient(
+      90deg,
+      #ff4d4d,
+      #ff9f43,
+      #ffe66d,
+      #4cd964,
+      #4da6ff,
+      #b967ff,
+      #ff4dca
+    ) border-box;
+}
+
+.rainbow-text-static {
+  background: linear-gradient(
+    90deg,
+    #ff4d4d,
+    #ff9f43,
+    #ffe66d,
+    #4cd964,
+    #4da6ff,
+    #b967ff,
+    #ff4dca
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
 
 @keyframes rainbowFlow {
   to {
@@ -626,7 +676,12 @@ function homeView(){
   ];
   return `<div class="top"><div><div class="brand">Killer Party</div><h1>${esc(p.nickname||p.name)}</h1></div><div class="pill">${p.points||0} pt(s)</div></div>
     <div class="deck" id="deck" data-index="0"><div class="deck-track" id="deck-track">${slides.join('')}</div></div>
-    ${sp ? `<div class="deck-nav"><button class="active secondary" data-do="slide" data-index="0">Classique</button><button class="secondary" data-do="slide" data-index="1">${sp.status==='completed'?'Spéciale ✓':'Spéciale'}</button></div>`:''}
+    ${sp ? `<div class="deck-nav">
+  <button class="active secondary" data-do="slide" data-index="0">Classique</button>
+  <button class="secondary special-tab" data-do="slide" data-index="1">
+    <span class="rainbow-text-static">${sp.status==='completed'?'Spéciale ✓':'Spéciale'}</span>
+  </button>
+</div>`:''}
     <section class="panel"><div class="rowhead"><strong>Ta situation</strong><span class="tag ok">En jeu</span></div><p class="muted">Garde ton QR personnel accessible. Après une élimination, vérifie que ton action et ton QR code ont bien changé.</p></section>`;
 }
 
