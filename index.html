@@ -851,19 +851,27 @@ function pendingPerk(p){
 function perkView(p){
   const perk = pendingPerk(p);
 
-  if(perk === 2){
+    if(perk === 2){
     return `
-      <div class="perk-colors">
-  ${Object.entries(NAME_PERK_COLORS).map(([id,c])=>`
-    <button class="perk-color-button"
-      data-do="choose-perk-color"
-      data-perk="nameColor"
-      data-color="${id}"
-      style="background:${c.gradient};color:white">
-      ${c.label}
-    </button>
-  `).join('')}
-      </div>
+      <div class="brand">Killer Party · Récompense</div>
+      <section class="panel perk-panel center">
+        <div class="perk-icon">🎨</div>
+        <span class="tag gold">2 ÉLIMINATIONS</span>
+        <h1>Avantage débloqué !</h1>
+        <p>Bravo jeune ${genderText('{meurtrier|meurtrière}',p)} !</p>
+        <p>En récompense, tu peux choisir définitivement la couleur de ton pseudo.</p>
+        <h3>Choisis ta couleur :</h3>
+        <div class="perk-colors">
+          ${Object.entries(NAME_PERK_COLORS).map(([id,c])=>`
+            <button class="perk-color-button"
+              data-do="choose-perk-color"
+              data-perk="nameColor"
+              data-color="${id}"
+              style="background:${c.gradient};color:white">
+              ${c.label}
+            </button>
+          `).join('')}
+        </div>
         <p class="tiny">Attention : ce choix est définitif !</p>
       </section>
     `;
