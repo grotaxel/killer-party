@@ -286,7 +286,7 @@ function render(){
   else appRoot.innerHTML = homeView();
   if(liveToast && !r.startsWith('admin')){
     const node = document.createElement('div'); node.className='toast';
-    node.innerHTML = `<strong>📣 Message de l’organisateur</strong>${esc(liveToast.text)}<div class="btnrow"><button class="secondary" data-do="dismiss-toast">Fermer</button></div>`;
+    node.innerHTML = `<strong>Quelque chose se trame...</strong>${esc(liveToast.text)}<div class="btnrow"><button class="secondary" data-do="dismiss-toast">Fermer</button></div>`;
     appRoot.prepend(node);
   }
   createQrs();
@@ -299,7 +299,7 @@ function registrationView(){
     <section class="panel">
       <label>Ton nom</label><select id="join-name"><option value="">Sélectionner ton nom…</option>${invited.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
       <label>Ton pseudo</label><input id="join-nick" maxlength="30" placeholder="Ex. MarGOAT, B5, l'Eclair jaune du Portugal, Shino, le Bourré du Troca, ...">
-      <label>Genre d’affichage</label><select id="join-gender"><option value="x">Neutre / autre</option><option value="f">Féminin</option><option value="m">Masculin</option></select>
+      <label>Genre d’affichage</label><select id="join-gender"><option value="f">Féminin</option><option value="m">Masculin</option></select>
       <button class="full" data-do="register">Rejoindre la partie</button>
     </section>`;
 }
