@@ -563,24 +563,24 @@
       110deg,
       var(--name-dark) 0%,
       var(--name-main) 20%,
-      #e8edf5 35%,
-      #ffffff 42%,
-      #17191e 52%,
-      var(--name-main) 70%,
-      #ffffff 84%,
+      var(--name-light) 35%,
+      var(--name-main) 48%,
+      var(--name-dark) 58%,
+      var(--name-main) 75%,
+      var(--name-light) 88%,
       var(--name-dark) 100%
     ),
     linear-gradient(
-  105deg,
-  transparent 28%,
-  rgba(255,255,255,.08) 38%,
-  rgba(255,255,255,.65) 44%,
-  #ffffff 48%,
-  #ffffff 52%,
-  rgba(255,255,255,.75) 56%,
-  rgba(255,255,255,.08) 64%,
-  transparent 74%
-);
+      105deg,
+      transparent 28%,
+      rgba(255,255,255,.08) 38%,
+      rgba(255,255,255,.65) 44%,
+      #ffffff 48%,
+      #ffffff 52%,
+      rgba(255,255,255,.75) 56%,
+      rgba(255,255,255,.08) 64%,
+      transparent 74%
+    );
 
   background-size:
     100% 100%,
@@ -591,7 +591,6 @@
     100% 0;
 
   background-repeat: no-repeat;
-  background-blend-mode: normal, screen;
 
   -webkit-background-clip: text;
   background-clip: text;
@@ -600,7 +599,6 @@
   -webkit-text-fill-color: transparent;
 
   animation: perkNameShine 6s linear infinite;
-filter: drop-shadow(0 0 3px rgba(255,255,255,.35));
 }
 
 /* Rouge sang */
@@ -608,20 +606,23 @@ filter: drop-shadow(0 0 3px rgba(255,255,255,.35));
 .perk-name-red {
   --name-dark: #650b16;
   --name-main: #c51e30;
+  --name-light: #ed5363;
 }
 
 /* Vert toxique */
 
 .perk-name-green {
-  --name-dark: #064b32;
-  --name-main: #0d9b61;
+  --name-dark: #06452f;
+  --name-main: #087a4c;
+  --name-light: #27bd79;
 }
 
 /* Or impérial */
 
 .perk-name-gold {
-  --name-dark: #79500b;
-  --name-main: #d9a928;
+  --name-dark: #76500e;
+  --name-main: #b78319;
+  --name-light: #e8c15d;
 }
 
 /* Anciennes couleurs : compatibilité avec les choix déjà enregistrés */
