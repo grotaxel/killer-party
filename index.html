@@ -404,6 +404,45 @@
   transform: scale(.96);
 }
 
+.perk-color-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 105px;
+  padding: 10px 6px;
+  border: 1px solid #ffffff70;
+  color: #fff;
+  font-weight: 850;
+  text-shadow: 0 1px 3px #000b;
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    inset 0 -8px 15px #0004,
+    0 4px 12px #0005;
+}
+
+.perk-medallion {
+  width: 43px;
+  height: 43px;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+
+.perk-choice-rose {
+  background: linear-gradient(145deg,#8f1424,#31070d);
+  border-color: #e34b60;
+}
+
+.perk-choice-blue {
+  background: linear-gradient(145deg,#07573b,#031c15);
+  border-color: #087a4c;
+}
+
+.perk-choice-purple {
+  background: linear-gradient(145deg,#b78319,#49300a);
+  border-color: #d9ad4b;
+}
+
 /* Couleurs des cartes classiques */
 
 /* ===== CARTES CLASSIQUES — PERK 5 ===== */
@@ -450,26 +489,26 @@
 
 .panel.player-card-blue {
   background:
-    radial-gradient(ellipse at 90% 5%, #39e69a33, transparent 45%),
-    linear-gradient(145deg,#07573b 0%,#063523 55%,#031c15 100%);
-  border-color: #24c987;
+    radial-gradient(ellipse at 90% 5%, #14a66a22, transparent 45%),
+    linear-gradient(145deg,#06452f 0%,#042b1e 55%,#02170f 100%);
+  border-color: #087a4c;
 }
 
 .panel.player-card-blue .card-label {
-  color: #6af0b5;
+  color: #27bd79;
 }
 
 .panel.player-card-blue .detail {
-  border-color: #16875c;
+  border-color: #0c633f;
 }
 
 .panel.player-card-blue .detail .tiny {
-  color: #8cebc0;
+  color: #5fc995;
 }
 
 .panel.player-card-blue h2 {
   color: #edfff6;
-  text-shadow: 0 0 14px #39e69a55;
+  text-shadow: 0 0 14px #087a4c55;
 }
 
 /* OR IMPÉRIAL */
@@ -944,6 +983,56 @@ function pendingPerk(p){
 
   return 0;
 }
+function perkColorIcon(id) {
+  const icons = {
+    rose: `
+      <path d="M32 13 C24 23 22 29 27 35 C20 33 18 26 22 20 C17 27 16 37 25 42 C35 47 44 38 41 29 C39 23 35 18 32 13Z"/>
+      <path d="M31 29 C27 34 29 39 34 40 C38 36 36 32 31 29Z"/>
+    `,
+    blue: `
+      <path d="M32 14 C19 20 17 31 22 39 C28 46 40 42 43 31 C45 23 38 17 32 14Z"/>
+      <path d="M23 39 C29 31 34 25 41 20"/>
+      <path d="M29 32 C25 30 24 26 24 24"/>
+    `,
+    purple: `
+      <path d="M18 39 L14 23 L25 30 L32 15 L39 30 L50 23 L46 39 Z"/>
+      <path d="M18 43 H46"/>
+      <circle cx="32" cy="15" r="2"/>
+    `
+  };
+
+  const colors = {
+    rose: ['#ff8290', '#8f1424'],
+    blue: ['#5be5a5', '#07573b'],
+    purple: ['#ffe09a', '#76500e']
+  };
+
+  const [light, dark] = colors[id];
+
+  return `
+    <svg class="perk-medallion" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="medal-${id}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="${light}"/>
+          <stop offset="70%" stop-color="${dark}"/>
+          <stop offset="100%" stop-color="#ffffff"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4 L54 17 L54 43 L32 60 L10 43 L10 17 Z"
+        fill="${dark}" stroke="url(#medal-${id})" stroke-width="2.5"/>
+      <path d="M32 10 L48 20 L48 40 L32 53 L16 40 L16 20 Z"
+        fill="none" stroke="#ffffff80" stroke-width="1"/>
+      <g fill="url(#medal-${id})"
+         stroke="#ffffffaa"
+         stroke-width="1.2"
+         stroke-linejoin="round"
+         stroke-linecap="round">
+        ${icons[id]}
+      </g>
+    </svg>
+  `;
+}
 
 function perkView(p){
   const perk = pendingPerk(p);
@@ -986,14 +1075,14 @@ function perkView(p){
         <h3>Choisis ta couleur :</h3>
         <div class="perk-colors">
           ${Object.entries(PERK_COLORS).map(([id,c])=>`
-            <button class="perk-color-button"
-              data-do="choose-perk-color"
-              data-perk="cardColor"
-              data-color="${id}"
-              style="background:${c.card};color:white">
-              ${c.label}
-            </button>
-          `).join('')}
+  <button class="perk-color-button perk-choice-${id}"
+    data-do="choose-perk-color"
+    data-perk="cardColor"
+    data-color="${id}">
+    ${perkColorIcon(id)}
+    <span>${c.label}</span>
+  </button>
+`).join('')}
         </div>
         <p class="tiny">Attention : ce choix est définitif !</p>
       </section>
