@@ -175,23 +175,60 @@
   animation: rainbowFlow 3s linear infinite;
   font-weight: 800;
 }
-   /* BOUTON SPÉCIALE : CONTOUR ARC-EN-CIEL FIXE */
+   /* BOUTON SPÉCIALE : CONTOUR ARC-EN-CIEL ANIMÉ */
 
 .deck-nav button.special-tab,
 .deck-nav button.special-tab.secondary {
+  position: relative;
+  isolation: isolate;
   border: 2px solid transparent !important;
-  background:
-    linear-gradient(#30374b, #30374b) padding-box,
-    linear-gradient(
-      90deg,
-      #ff4d4d,
-      #ff9f43,
-      #ffe66d,
-      #4cd964,
-      #4da6ff,
-      #b967ff,
-      #ff4dca
-    ) border-box !important;
+  background: #30374b !important;
+  overflow: visible;
+}
+
+/* Fond violet lorsque le bouton est sélectionné */
+
+.deck-nav button.special-tab.active,
+.deck-nav button.special-tab.secondary.active {
+  background: var(--accent) !important;
+  color: #10121c !important;
+}
+
+/* Animation du contour lumineux */
+
+.deck-nav button.special-tab::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: 14px;
+  background: conic-gradient(
+    from 0deg,
+    #ff4d4d,
+    #ff9f43,
+    #ffe66d,
+    #4cd964,
+    #4da6ff,
+    #b967ff,
+    #ff4dca,
+    #ff4d4d
+  );
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+
+  animation: rainbowBorderSpin 3s linear infinite;
+  filter: drop-shadow(0 0 3px #ffffff66);
+  z-index: -1;
+}
+
+@keyframes rainbowBorderSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* TEXTE SPÉCIALE : ARC-EN-CIEL FIXE */
