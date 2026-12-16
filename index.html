@@ -153,6 +153,35 @@
   75% {opacity:1}
   100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--scale)) rotate(var(--rot))}
 }
+/* TEXTE ARC-EN-CIEL DES CARTES SPECIALES */
+
+.rainbow-text {
+  background: linear-gradient(
+    90deg,
+    #ff4d4d,
+    #ff9f43,
+    #ffe66d,
+    #4cd964,
+    #4da6ff,
+    #b967ff,
+    #ff4dca,
+    #ff4d4d
+  );
+  background-size: 300% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: rainbowFlow 3s linear infinite;
+  font-weight: 800;
+}
+
+@keyframes rainbowFlow {
+  to {
+    background-position: 300% center;
+  }
+}
+  
     /* NOTIFICATION DE TRANSFERT D'UNE CARTE SPECIALE */
 
 .special-transfer-notice {
@@ -1091,11 +1120,11 @@ if(takeSpecial){
     const message = $('#spin-message');
 
     if (message) {
-      message.textContent =
-        chosen.specialType === 'star'
-          ? '⭐ Carte étoile !'
-          : '💀 Tête de mort !';
-    }
+  message.innerHTML = `
+    Tu as tiré une
+    <span class="rainbow-text">carte spéciale !</span>
+  `;
+}
 
     if (wheel) {
       wheel.style.transitionDuration = '2.5s';
