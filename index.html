@@ -404,16 +404,19 @@ const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Messages prédéfinis envoyés par le maître du jeu
 const MESSAGE_PRESETS = [
-  "Quelqu'un vient de commettre une erreur. Mais qui ?",
-  "Une personne parmi vous n'est peut-être pas celle qu'elle prétend être.",
+  "RACISTE !",
+  "Alors, on se la coule douce ? Tu devrais te méfier...",
   "La situation vient de prendre une tournure inattendue...",
-  "Méfiez-vous des apparences. Certaines choses vous échappent.",
-  "Quelqu'un vient de recevoir une information que vous ignorez."
+  "Attention, derrière toi !",
+  "N'hésite pas à te servir de tes yeux.",
+  "Pitoyable.",
+  "${genderText('{ELIMINÉ|ELIMINÉE}',p)} ! Nan je rigole",
+  "Un chasseur sachant chasser...",
+  "Encore un mort ? Décidément..."
 ];
-
 // Nombre aléatoire de destinataires par message
-const MESSAGE_GROUP_MIN = 2;
-const MESSAGE_GROUP_MAX = 5;
+const MESSAGE_GROUP_MIN = 1;
+const MESSAGE_GROUP_MAX = 6;
 const urlFor = path => location.origin + location.pathname + (path ? '#/' + path : '#/');
 const timeLabel = ms => new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 let db, rootRef, S = null, isAdmin = false, drawBusy = false, resultHTML = null;
