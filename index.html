@@ -1221,7 +1221,12 @@ function cardHTML(c,p){
     ? (S.roster[c.targetId]?.name || 'Cible à définir')
     : c.targetMode==='all'
       ? 'Tout le monde'
-      : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir');
+      : c.targetMode==='custom'
+        ? (c.targetDescription || 'Catégorie personnalisée')
+        : (c.targetIds||[])
+            .map(id=>S.roster[id]?.name||'')
+            .filter(Boolean)
+            .join(', ') || 'Groupe à définir');
   const cardColorClass =
   c.type === 'classic' && PERK_COLORS[p?.cardColor]
     ? `player-card-${p.cardColor}`
@@ -1567,8 +1572,16 @@ function scanView(token,kind){
   if(!specialCard) return `<section class="panel"><h1>QR spécial périmé</h1><p>Cette carte a déjà été validée ou n’est plus active.</p><a class="button secondary full" href="#/">Retour</a></section>`;
   const {holder,card}=specialCard;
   if(holder.id===meId) return `<section class="panel"><h1>C’est ton propre QR spécial.</h1><p>La cible doit scanner ce code.</p><a class="button secondary full" href="#/">Retour</a></section>`;
-  const allowed=card.targetMode==='all' || (card.targetIds||[]).includes(meId);
-  if(!allowed) return `<section class="panel danger"><h1>Tu n’es pas dans les cibles de cette carte.</h1><a class="button secondary full" href="#/">Retour</a></section>`;
+  const allowed =
+  card.targetMode === 'all' ||
+  card.targetMode === 'custom' ||
+  (card.targetMode === 'group' &&
+    (card.targetIds||[]).includes(meId));
+
+if(!allowed) return `<section class="panel danger">
+  <h1>Tu n’es pas dans les cibles de cette carte.</h1>
+  <a class="button secondary full" href="#/">Retour</a>
+</section>`;
   return `<div class="brand">Validation d’une carte spéciale</div><section class="panel special"><h1>Tu confirmes ?</h1><p><strong>${esc(holder.nickname||holder.name)}</strong> indique avoir réussi cette carte sur toi.</p>${cardHTML(card,holder)}<p class="muted">En confirmant, tu valides la carte et lui attribues ${SPECIAL_POINTS} points.</p><button class="full good" data-do="confirm-special" data-card="${esc(card.id)}" data-holder="${esc(holder.id)}" data-token="${esc(token)}">Confirmer (+${SPECIAL_POINTS} points)</button></section>`;
 }
 
@@ -1673,9 +1686,24 @@ return `
   <select id="special-target-mode">
     <option value="all">Tout le monde</option>
     <option value="group">Groupe sélectionné</option>
+    <option value="custom">Catégorie personnalisée</option>
   </select>
-  <label>Membres du groupe (utiliser Ctrl/Cmd pour plusieurs choix)</label>
-  <select id="special-targets" multiple size="5">${targets}</select>
+
+  <div id="special-group-field">
+    <label>Membres du groupe (utiliser Ctrl/Cmd pour plusieurs choix)</label>
+    <select id="special-targets" multiple size="5">${targets}</select>
+  </div>
+
+  <div id="special-custom-field" class="hidden">
+    <label>Catégorie de cible</label>
+    <input
+      id="special-target-description"
+      maxlength="150"
+      placeholder="Ex. Toutes les personnes portant un jean bleu">
+    <p class="tiny">
+      Toute personne estimant remplir cette condition pourra valider la carte.
+    </p>
+  </div>
 </div>
       <button class="full" data-do="add-card">Ajouter cette carte au paquet</button>
       <div class="divider"></div><div class="rowhead"><strong>Paquet actuel</strong><span class="pill">${Object.keys(S.cards).length} cartes / objectif 60</span></div>
@@ -2386,7 +2414,12 @@ async function confirmSpecial(cardId,holderId,scannedToken){
     if(!target || target.alive===false) throw Error('Tu dois être inscrit(e) et en jeu.');
     if(!holder || holder.alive===false || !card || card.status!=='assigned') throw Error('Cette carte spéciale n’est plus active.');
     if(card.holderId!==holderId || card.token!==scannedToken) throw Error('QR code périmé ou invalide.');
-    if(card.targetMode!=='all' && !(card.targetIds||[]).includes(meId)) throw Error('Tu ne fais pas partie des cibles de cette carte.');
+    if(
+  card.targetMode === 'group' &&
+  !(card.targetIds||[]).includes(meId)
+){
+  throw Error('Tu ne fais pas partie des cibles de cette carte.');
+}
     if(holderId===meId) throw Error('Tu ne peux pas valider ta propre carte.');
     card.status='completed';card.token='';card.holderId='';holder.specialCardId='';holder.points=(holder.points||0)+SPECIAL_POINTS;
     addLog(s,{text:`${target.nickname||target.name} a confirmé la carte spéciale de ${holder.nickname||holder.name} (+${SPECIAL_POINTS} pts).`});
@@ -2527,6 +2560,10 @@ function openCardEditor(cardId){
               ${c.targetMode==='group'?'selected':''}>
               Groupe sélectionné
             </option>
+            <option value="custom"
+  ${c.targetMode==='custom'?'selected':''}>
+  Catégorie personnalisée
+</option>
           </select>
 
           <div id="editor-group-field"
@@ -2541,6 +2578,21 @@ function openCardEditor(cardId){
               Utilise Ctrl ou Cmd pour sélectionner plusieurs personnes.
             </p>
           </div>
+          <div id="editor-custom-field"
+  class="${c.targetMode==='custom'?'':'hidden'}">
+
+  <label>Catégorie de cible</label>
+
+  <input
+    id="editor-target-description"
+    maxlength="150"
+    value="${esc(c.targetDescription||'')}"
+    placeholder="Ex. Toutes les personnes portant un jean bleu">
+
+  <p class="tiny">
+    Toute personne estimant remplir cette condition pourra valider la carte.
+  </p>
+</div>
         </div>
 
         <div class="card-editor-preview">
@@ -2628,6 +2680,10 @@ function updateCardEditorFields(){
     'hidden',
     classic || mode !== 'group'
   );
+  $('#editor-custom-field')?.classList.toggle(
+  'hidden',
+  classic || mode !== 'custom'
+);
 }
 
 function updateCardEditorPreview(){
@@ -2662,13 +2718,17 @@ function updateCardEditorPreview(){
 
     targetMode = $('#editor-special-mode').value;
 
-    targetIds = targetMode === 'group'
-      ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
-      : [];
+targetIds = targetMode === 'group'
+  ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
+  : [];
 
-    previewTarget = targetMode === 'all'
-      ? 'Tout le monde'
-      : targetIds.map(id=>S.roster[id]?.name || '').filter(Boolean).join(', ') || 'Groupe à définir';
+const description = $('#editor-target-description')?.value.trim() || '';
+
+previewTarget = targetMode === 'all'
+  ? 'Tout le monde'
+  : targetMode === 'custom'
+    ? description || 'Catégorie personnalisée'
+    : targetIds.map(id=>S.roster[id]?.name || '').filter(Boolean).join(', ') || 'Groupe à définir';
   }
 
   const previewCard = {
@@ -2770,7 +2830,27 @@ let card={
   reservedForId
 };
   if(type==='classic'){const t=$('#card-target').value;card.targetMode=t==='random'?'random':'manual';card.targetId=t==='random'?'':t;card.targetIds=[];}
-  else {card.targetMode=$('#special-target-mode').value;card.targetIds=card.targetMode==='group'?Array.from($('#special-targets').selectedOptions).map(o=>o.value):[];card.targetId='';if(card.targetMode==='group'&&!card.targetIds.length)return alert('Sélectionne au moins une personne pour ce groupe.');}
+  else {
+  card.targetMode=$('#special-target-mode').value;
+
+  card.targetIds=card.targetMode==='group'
+    ? Array.from($('#special-targets').selectedOptions).map(o=>o.value)
+    : [];
+
+  card.targetDescription=card.targetMode==='custom'
+    ? $('#special-target-description').value.trim()
+    : '';
+
+  card.targetId='';
+
+  if(card.targetMode==='group'&&!card.targetIds.length){
+    return alert('Sélectionne au moins une personne pour ce groupe.');
+  }
+
+  if(card.targetMode==='custom'&&!card.targetDescription){
+    return alert('Décris la catégorie de cible personnalisée.');
+  }
+}
   const r = await transact(s => {
 
   if(s.cards[id]){
@@ -3331,16 +3411,24 @@ if(act==='save-card-editor'){
 
   }else{
 
-    targetMode = $('#editor-special-mode').value;
+  targetMode = $('#editor-special-mode').value;
 
-    targetIds = targetMode === 'group'
-      ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
-      : [];
+  targetIds = targetMode === 'group'
+    ? Array.from($('#editor-targets').selectedOptions).map(o=>o.value)
+    : [];
 
-    if(targetMode === 'group' && !targetIds.length){
-      return alert('Sélectionne au moins une personne dans le groupe.');
+  if(targetMode === 'group' && !targetIds.length){
+    return alert('Sélectionne au moins une personne dans le groupe.');
+  }
+
+  if(targetMode === 'custom'){
+    const description = $('#editor-target-description').value.trim();
+
+    if(!description){
+      return alert('Décris la catégorie de cible personnalisée.');
     }
   }
+}
 
   const signature = action
     .toLowerCase()
@@ -3399,6 +3487,10 @@ if(act==='save-card-editor'){
     card.targetMode = targetMode;
     card.targetId = targetId;
     card.targetIds = targetIds;
+    card.targetDescription =
+  targetMode === 'custom'
+    ? $('#editor-target-description').value.trim()
+    : '';
 
     return {ok:true};
   });
@@ -3425,10 +3517,16 @@ appRoot.addEventListener('pointerup',e=>{if(touchStartX===null)return;const delt
 appRoot.addEventListener('change',e=>{
 
   if(e.target.id==='card-type'){
-    const special=e.target.value!=='classic';
-    $('#classic-target-fields').classList.toggle('hidden',special);
-    $('#special-target-fields').classList.toggle('hidden',!special);
-  }
+  const special=e.target.value!=='classic';
+  $('#classic-target-fields').classList.toggle('hidden',special);
+  $('#special-target-fields').classList.toggle('hidden',!special);
+}
+
+if(e.target.id==='special-target-mode'){
+  const mode=e.target.value;
+  $('#special-group-field').classList.toggle('hidden',mode!=='group');
+  $('#special-custom-field').classList.toggle('hidden',mode!=='custom');
+}
 
   if(e.target.id==='editor-type'){
     updateCardEditorFields();
@@ -3441,7 +3539,8 @@ appRoot.addEventListener('change',e=>{
     'editor-type',
     'editor-target',
     'editor-special-mode',
-    'editor-targets'
+    'editor-targets',
+    'editor-target-description'
   ].includes(e.target.id)){
     updateCardEditorPreview();
   }
@@ -3452,7 +3551,8 @@ appRoot.addEventListener('input',e=>{
   if([
     'editor-title',
     'editor-action',
-    'editor-bonus'
+    'editor-bonus',
+    'editor-target-description'
   ].includes(e.target.id)){
     updateCardEditorPreview();
   }
