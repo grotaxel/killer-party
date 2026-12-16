@@ -789,7 +789,6 @@ function normalize(data){
 function cardById(id){ return id && S.cards ? S.cards[id] : null; }
 function players(){
   return Object.entries(S.roster || {})
-    .filter(([id,p]) => !p.isTestPerkProfile)
     .map(([id,p])=>({id,...p}));
 }
 function alivePlayers(){ return players().filter(p=>p.alive !== false && p.registered); }
@@ -1225,10 +1224,6 @@ function render(){
   const r = route(); lastRenderedRoute = r;
   const parts = r.split('/');
    if(r==='admin') appRoot.innerHTML = adminView();
-  else if(r==='test') appRoot.innerHTML = testView();
-  else if(parts[0]==='test-perk' && parts[1] && parts[2]){
-    appRoot.innerHTML = testPerkView(Number(parts[1]),parts[2]);
-  }
 else if(r==='edit-profile') appRoot.innerHTML = profileEditView();
 else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
