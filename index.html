@@ -1145,9 +1145,9 @@ function perkView(p){
       <section class="panel perk-panel center">
         <div class="perk-icon">🎨</div>
         <span class="tag gold">2 ÉLIMINATIONS</span>
-        <h1>Avantage débloqué !</h1>
+        <h1>Récompense débloquée !</h1>
         <p>Bravo jeune ${genderText('{meurtrier|meurtrière}',p)} !</p>
-        <p>En récompense, tu peux choisir définitivement la couleur de ton pseudo.</p>
+        <p>En récompense, tu peux choisir la couleur de ton pseudo.</p>
         <h3>Choisis ta couleur :</h3>
         <div class="perk-colors">
           ${Object.entries(NAME_PERK_COLORS).map(([id,c])=>`
@@ -1171,9 +1171,9 @@ function perkView(p){
       <section class="panel perk-panel center">
         <div class="perk-icon">🃏</div>
         <span class="tag gold">5 ÉLIMINATIONS</span>
-        <h1>Avantage débloqué !</h1>
+        <h1>Récompense débloquée !</h1>
         <p>Waw, quelle extraordinaire propension pour le meurtre !</p>
-        <p>Tu peux maintenant choisir définitivement la couleur de ta carte classique.</p>
+        <p>Tu peux maintenant choisir la couleur de ta carte classique.</p>
         <h3>Choisis ta couleur :</h3>
         <div class="perk-colors">
           ${Object.entries(PERK_COLORS).map(([id,c])=>`
@@ -1198,7 +1198,7 @@ function perkView(p){
         <div class="perk-icon">☠️</div>
         <span class="tag gold">8 ÉLIMINATIONS</span>
         <h1>SENSATIONNEL !</h1>
-        <p>Ton nom mérite sa place près des manipulateurs les plus efficaces et les plus tordus...</p>
+        <p>Ton nom mérite sa place auprès des plus tordus des manipulateurs...</p>
         <p>Tu peux maintenant envoyer des menaces de mort à tes proies potentielles !</p>
         <button class="full good" data-do="acknowledge-perk8">
           Débloquer mon nouveau pouvoir
@@ -1445,15 +1445,15 @@ function profileEditView(){
 function rulesView(p){
   return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname || p.name)} !</h1><p class="muted">Voici les règles essentielles avant ton premier tirage.</p>
   <section class="panel"><ol class="rulelist">
-    <h2>Bienvenue dans Killer Party, le jeu où blablabla !</h2>
-    <li>Pour commencer, tu vas tourner la roue afin de recevoir une carte contenant action à réaliser contre une cible précise.
+    <h2>Bienvenue dans Killer Party Oculto, le jeu où tu ne dois faire confiance à <b>PERSONNE</b> !</h2>
+    <li>Commence par tourner la roue afin de recevoir une carte contenant action à réaliser contre <b>une cible précise</b>.
     Certaines cartes possèdent également une action bonus.</li>
-    <li>Le but, c'est de réaliser ton action le plus subtilement possible. Quand tu réussis ton action sur ta cible, scanne son QR code. Tu marques ${BASE_POINTS} point, plus ${BONUS_POINTS} si le bonus est validé.</li>
-    <li>Ta cible est alors ELIMINEE. Tu récupères sa carte, son action et sa cible, et ton QR code personnel est renouvelé en conséquence. Tu peux alors continuer ta série d'éliminations...</li>
-    <li>Il existe des cartes spéciales marquées de ⭐ ou 💀. Il s'agit de cartes bonus qui s'ajoutent à ta carte classique, et dont les actions sont plus difficiles à réaliser ! Elles peuvent désigner la cible de ton choix, ou un groupe de personnes précis.
+    <li>Le but, c'est de réaliser ton action le plus subtilement possible pour gagner des points. Quand tu réussis ton action sur ta cible, scanne son QR code. Tu marques ${BASE_POINTS} point, plus ${BONUS_POINTS} si le bonus est validé.</li>
+    <li>Ta cible est alors ELIMINEE. Tu récupères sa carte, son action et sa cible, et ton QR code personnel est renouvelé. Tu peux alors continuer ta série d'éliminations...</li>
+    <li>Il existe des cartes spéciales marquées de ⭐ ou 💀. Elles s'ajoutent à ta carte classique, et leurs actions sont plus difficiles à réaliser ! Elles peuvent désigner la cible de ton choix, ou un groupe de personnes précis.
     Ces actions sont facultatives, mais rapportent d'office ${SPECIAL_POINTS} points si tu parviens à les valider. Dans ce cas, c'est <b><u>ta cible</b></u> qui doit scanner le QR spécial affiché sur ta page pour confirmer l'action et créditer tes points ; pas de triche !</li>
-    <li>La partie s'arrête lorsqu’il ne reste qu’un joueur actif, ayant ratatiné tous les autres... Sinon, lorsque la soirée prend fin. Dans ce cas, on comptabilise les points, et celui qui en a le plus est déclaré vainqueur ! (et manipulateur ultime)</li>
-  </ol></section><button class="full" data-do="draw">T'es prêt ? C’est parti, tire une carte !</button>`;
+    <li>La partie s'arrête lorsqu’il ne reste qu’un joueur actif, ayant ratatiné tous les autres... Sinon, lorsque la soirée prend fin. Dans ce cas, on comptabilise les points, et celui qui en a le plus est déclaré vainqueur ! (et manipulateur ultime 😈)</li>
+  </ol></section><button class="full" data-do="draw">T'es ${genderText('{prêt|prête}',p)} ma gueule ? C’est parti, tire une carte !</button>`;
 }
 
 function homeView(){
@@ -1527,7 +1527,7 @@ ${(p.eliminations || 0) >= 8 && p.perk8Seen ? `
   </p>
   <textarea id="player-message-text"
     maxlength="220"
-    placeholder="Ex. <i>BANDE DE GROS BOLOSS</i>"></textarea>
+    placeholder="Ex. BANDE DE GROS BOLOSS"></textarea>
   <button class="full" data-do="send-player-message">
     Envoyer mon message
   </button>
