@@ -481,7 +481,8 @@ const PERK_COLORS = {
     card: 'linear-gradient(145deg,#49336b,#2b2144)'
   }
 };
-const ROOT_PATH = 'killerPartyV2';
+const TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
+const ROOT_PATH = TEST_MODE ? 'killerPartyV2_test' : 'killerPartyV2';
 
 const $ = s => document.querySelector(s);
 const appRoot = $('#app');
@@ -504,7 +505,11 @@ const MESSAGE_PRESETS = [
 // Nombre aléatoire de destinataires par message
 const MESSAGE_GROUP_MIN = 1;
 const MESSAGE_GROUP_MAX = 6;
-const urlFor = path => location.origin + location.pathname + (path ? '#/' + path : '#/');
+const urlFor = path =>
+  location.origin +
+  location.pathname +
+  (TEST_MODE ? '?test=1' : '') +
+  (path ? '#/' + path : '#/');
 const timeLabel = ms => new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 let db, rootRef, S = null, isAdmin = false, drawBusy = false, resultHTML = null;
 let meId = localStorage.getItem('kp2_player') || '';
