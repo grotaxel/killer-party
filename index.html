@@ -1416,17 +1416,33 @@ async function startGame(){
     });
 
     // Une carte manuelle doit avoir un détenteur déterminé.
-    classics.forEach(c => {
-      if (
-        c.targetMode === 'manual' &&
-        c.targetId &&
-        !c.reservedForId
-      ) {
-        throw Error(
-          `La carte "${c.title}" possède une cible manuelle mais aucun destinataire réservé. Choisis d'abord son détenteur.`
-        );
-      }
-    });
+    // Attribuer aléatoirement un détenteur aux cartes
+// ayant une cible manuelle mais aucun détenteur réservé.
+classics.forEach(c => {
+  if (
+    c.targetMode !== 'manual' ||
+    !c.targetId ||
+    c.reservedForId
+  ) return;
+
+  const eligibleHolders = active.filter(id =>
+    id !== c.targetId &&
+    !reserved.has(id)
+  );
+
+  if (!eligibleHolders.length) {
+    throw Error(
+      `Impossible de trouver un détenteur aléatoire pour la carte "${c.title}".`
+    );
+  }
+
+  const holderId = pick(eligibleHolders);
+
+  c.reservedForId = holderId;
+  c.randomHolderAssignment = true;
+
+  reserved.set(holderId, c);
+});
 
     // Construire la tour avant de lancer la partie.
     const targetByPlayer = buildTargetCycle(
@@ -1506,7 +1522,23 @@ async function resetGame(){
   p.specialReceived=false;
   p.specialNotice=null;
 });
-  Object.values(fresh.cards).forEach(c=>{c.status='available';c.holderId='';c.token='';c.targetPending=false;if(c.targetMode==='random')c.targetId='';});
+Object.values(fresh.cards).forEach(c => {
+  c.status = 'available';
+  c.holderId = '';
+  c.token = '';
+  c.targetPending = false;
+
+  if (c.targetMode === 'random') {
+    c.targetId = '';
+  }
+
+  // Libérer les détenteurs attribués aléatoirement
+  // pour que le prochain lancement fasse un nouveau tirage.
+  if (c.randomHolderAssignment) {
+    c.reservedForId = '';
+    c.randomHolderAssignment = false;
+  }
+});
   await set(rootRef,fresh);isAdmin=true;render();
 }
 
