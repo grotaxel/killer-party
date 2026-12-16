@@ -366,6 +366,70 @@
   display: inline-block;
 }
     @media(max-width:520px){#app{padding:18px 14px calc(34px + env(safe-area-inset-bottom))}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.panel{padding:15px}}
+    /* ===== RÉCOMPENSES DES ÉLIMINATIONS ===== */
+
+.perk-panel {
+  margin-top: 35px;
+  padding: 25px 18px;
+  border-color: #e7bc65;
+  background: linear-gradient(145deg,#302b24,#1b1f2c);
+}
+
+.perk-icon {
+  font-size: 55px;
+  margin-bottom: 12px;
+}
+
+.perk-panel h1 {
+  color: #f1d58a;
+  margin-top: 15px;
+}
+
+.perk-colors {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+  margin: 20px 0;
+}
+
+.perk-color-button {
+  min-height: 65px;
+  border: 1px solid #ffffff30;
+  background: #30374b;
+  color: white;
+  font-weight: 800;
+}
+
+.perk-color-button:active {
+  transform: scale(.96);
+}
+
+/* Couleurs des cartes classiques */
+
+.panel.player-card-rose {
+  background: linear-gradient(145deg,#512c42,#30202f);
+  border-color: #d66b9c;
+}
+
+.panel.player-card-blue {
+  background: linear-gradient(145deg,#244b61,#192d40);
+  border-color: #67d9ff;
+}
+
+.panel.player-card-purple {
+  background: linear-gradient(145deg,#49336b,#2b2144);
+  border-color: #c49aff;
+}
+
+/* Messages des joueurs : priorité supérieure au MJ */
+
+.toast.priority-player {
+  z-index: 20;
+  background: linear-gradient(135deg,#d9a1ff,#9d65d1);
+  color: #21112e;
+  border: 2px solid #edcfff;
+  box-shadow: 0 0 22px #bb79ff66;
+}
   </style>
 </head>
 <body>
@@ -394,6 +458,29 @@ const BASE_POINTS = 1;
 const BONUS_POINTS = 1;
 const SPECIAL_POINTS = 2;
 const SPECIAL_CHANCE = 2/12; // deux cases spéciales sur douze
+const PERK_THRESHOLDS = {
+  nameColor: 2,
+  cardColor: 5,
+  messages: 8
+};
+
+const PERK_COLORS = {
+  rose: {
+    label: 'Rose',
+    name: '#ff78a8',
+    card: 'linear-gradient(145deg,#512c42,#30202f)'
+  },
+  blue: {
+    label: 'Bleu',
+    name: '#67d9ff',
+    card: 'linear-gradient(145deg,#244b61,#192d40)'
+  },
+  purple: {
+    label: 'Violet',
+    name: '#c49aff',
+    card: 'linear-gradient(145deg,#49336b,#2b2144)'
+  }
+};
 const ROOT_PATH = 'killerPartyV2';
 
 const $ = s => document.querySelector(s);
@@ -638,6 +725,89 @@ function createQrs(){
 function genderText(text,p){
   return String(text || '').replace(/\{([^|{}]+)\|([^{}]+)\}/g,(_,m,f)=>p && p.gender==='f' ? f : p && p.gender==='m' ? m : `${m}·${f}`);
 }
+function pendingPerk(p){
+  const eliminations = p.eliminations || 0;
+
+  if(eliminations >= 2 && !p.nameColor) return 2;
+  if(eliminations >= 5 && !p.cardColor) return 5;
+  if(eliminations >= 8 && !p.perk8Seen) return 8;
+
+  return 0;
+}
+
+function perkView(p){
+  const perk = pendingPerk(p);
+
+  if(perk === 2){
+    return `
+      <div class="brand">Killer Party · Récompense</div>
+      <section class="panel perk-panel center">
+        <div class="perk-icon">🎨</div>
+        <span class="tag gold">2 ÉLIMINATIONS</span>
+        <h1>Avantage débloqué !</h1>
+        <p>Bravo jeune ${genderText('{meurtrier|meurtrière}',p)} !</p>
+        <p>En récompense, tu peux choisir définitivement la couleur de ton pseudo.</p>
+        <h3>Choisis ta couleur :</h3>
+        <div class="perk-colors">
+          ${Object.entries(PERK_COLORS).map(([id,c])=>`
+            <button class="perk-color-button"
+              data-do="choose-perk-color"
+              data-perk="nameColor"
+              data-color="${id}"
+              style="color:${c.name}">
+              ${c.label}
+            </button>
+          `).join('')}
+        </div>
+        <p class="tiny">Attention : ce choix est définitif !</p>
+      </section>
+    `;
+  }
+
+  if(perk === 5){
+    return `
+      <div class="brand">Killer Party · Récompense</div>
+      <section class="panel perk-panel center">
+        <div class="perk-icon">🃏</div>
+        <span class="tag gold">5 ÉLIMINATIONS</span>
+        <h1>Avantage débloqué !</h1>
+        <p>Waw, quelle extraordinaire propension pour le meurtre !</p>
+        <p>Tu peux maintenant choisir définitivement la couleur de ta carte classique.</p>
+        <h3>Choisis ta couleur :</h3>
+        <div class="perk-colors">
+          ${Object.entries(PERK_COLORS).map(([id,c])=>`
+            <button class="perk-color-button"
+              data-do="choose-perk-color"
+              data-perk="cardColor"
+              data-color="${id}"
+              style="background:${c.card};color:white">
+              ${c.label}
+            </button>
+          `).join('')}
+        </div>
+        <p class="tiny">Attention : ce choix est définitif !</p>
+      </section>
+    `;
+  }
+
+  if(perk === 8){
+    return `
+      <div class="brand">Killer Party · Récompense</div>
+      <section class="panel perk-panel center">
+        <div class="perk-icon">☠️</div>
+        <span class="tag gold">8 ÉLIMINATIONS</span>
+        <h1>SENSATIONNEL !</h1>
+        <p>Ton nom mérite sa place près des manipulateurs les plus efficaces et les plus tordus...</p>
+        <p>Tu peux maintenant envoyer des menaces de mort à tes proies potentielles !</p>
+        <button class="full good" data-do="acknowledge-perk8">
+          Débloquer mon nouveau pouvoir
+        </button>
+      </section>
+    `;
+  }
+
+  return '';
+}
 function cardHTML(c,p){
   if(!c) return '<div class="panel"><p>Carte introuvable.</p></div>';
   const typeName = c.type==='classic'
@@ -646,7 +816,12 @@ function cardHTML(c,p){
     ? 'Carte étoile <span class="special-title-emoji">⭐</span>'
     : 'Carte tête de mort <span class="special-title-emoji">💀</span>';
   const target = c.type==='classic' ? (S.roster[c.targetId]?.name || 'Cible à définir') : c.targetMode==='all' ? 'Tout le monde' : (c.targetIds||[]).map(id=>S.roster[id]?.name||'').filter(Boolean).join(', ') || 'Groupe à définir';
-  return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='skull'?'skull':''}">    <div class="card-label">${typeName}</div>
+  const cardColorClass =
+  c.type === 'classic' && PERK_COLORS[p?.cardColor]
+    ? `player-card-${p.cardColor}`
+    : '';
+
+return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='skull'?'skull':''} ${cardColorClass}">
     <h2 style="margin:8px 0">${esc(c.title || typeName)}</h2>
     <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
     <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
@@ -796,10 +971,17 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
 } else if(liveToast && !r.startsWith('admin')) {
 
   const node = document.createElement('div');
-  node.className = 'toast';
+  node.className = liveToast.priority >= 2
+  ? 'toast priority-player'
+  : 'toast';
 
   node.innerHTML = `
-    <strong>Quelque chose se trame...</strong>
+    <strong>${liveToast.priority >= 2
+      ? '☠️ Message d’un joueur'
+      : 'Quelque chose se trame...'}</strong>
+    ${liveToast.senderName
+      ? `<p><strong>${esc(liveToast.senderName)}</strong></p>`
+      : ''}
     ${esc(liveToast.text)}
     <div class="btnrow">
       <button class="secondary" data-do="dismiss-toast">
@@ -874,6 +1056,9 @@ function homeView(){
   if(!p) return registrationView();
   if(S.settings.over) return endView();
   if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ Éliminé(e) ☠️</h1><p>Tu peux maintenant profiter de la soirée sans danger 😏🍹</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
+  if(pendingPerk(p)){
+  return perkView(p);
+}
   if(!S.settings.started) return `
   <div class="brand">Killer Party</div>
   <h1>Salut ${esc(p.nickname||p.name)}.</h1>
@@ -889,7 +1074,8 @@ function homeView(){
     `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Ta cible doit être scannée après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
     ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel special center ${sp.type==='skull'?'skull':''}"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite et créditer tes points.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
   ];
-  return `<div class="top"><div><div class="brand">Killer Party</div><h1>${esc(p.nickname||p.name)}</h1></div><div class="pill">${p.points||0} pt(s)</div></div>
+  const nameColor = PERK_COLORS[p.nameColor]?.name || '';
+  return `<div class="top"><div><div class="brand">Killer Party</div><h1 style="${nameColor ? `color:${nameColor}` : ''}">${esc(p.nickname||p.name)}</h1></div>
     <div class="deck" id="deck" data-index="0"><div class="deck-track" id="deck-track">${slides.join('')}</div></div>
     ${sp ? `<div class="deck-nav">
   <button class="active secondary" data-do="slide" data-index="0">Classique</button>
@@ -897,7 +1083,33 @@ function homeView(){
     <span class="rainbow-text-static">${sp.status==='completed'?'Spéciale ✓':'Spéciale'}</span>
   </button>
 </div>`:''}
-    <section class="panel"><div class="rowhead"><strong>Ta situation</strong><span class="tag ok">En jeu</span></div><p class="muted">Garde ton QR personnel accessible. Après une élimination, vérifie que ton action et ton QR code ont bien changé.</p></section>
+    <section class="panel">
+  <div class="rowhead">
+    <strong>Ta situation</strong>
+    <span class="tag ok">En jeu</span>
+  </div>
+  <p class="muted">
+    Garde ton QR personnel accessible. Après une élimination,
+    vérifie que ton action et ton QR code ont bien changé.
+  </p>
+  <p class="tiny">Éliminations réussies : ${p.eliminations || 0}</p>
+</section>
+
+${(p.eliminations || 0) >= 8 && p.perk8Seen ? `
+<section class="panel">
+  <h2>☠️ Menaces de mort</h2>
+  <p class="muted">
+    Ton pouvoir est débloqué. Envoie un message à tous les participants.
+  </p>
+  <textarea id="player-message-text"
+    maxlength="220"
+    placeholder="Ex. Profitez bien de vos derniers instants de tranquillité..."></textarea>
+  <button class="full" data-do="send-player-message">
+    Envoyer mon message
+  </button>
+  <p class="tiny">Un délai de 10 secondes est imposé entre deux messages.</p>
+</section>
+` : ''}`;
 
 <section class="panel center">
   <h2>Scanner un joueur</h2>
@@ -1496,6 +1708,7 @@ async function capture(victimId, scannedToken){
     if(winningCard.targetId!==victimId) throw Error('Cette personne n’est pas ta cible.');
     if(victimId===meId) throw Error('Tu ne peux pas te cibler toi-même.');
     const points=BASE_POINTS+(bonus && winningCard.bonus?BONUS_POINTS:0);
+    winner.eliminations = (winner.eliminations || 0) + 1;
     winningCard.status='completed';winningCard.holderId='';
     victim.alive=false;victim.qrToken='';victim.classicCardId='';victim.points=victim.points||0;
     // Transférer la carte spéciale de la victime
@@ -1625,7 +1838,69 @@ s.settings.drawQueue = (s.settings.drawQueue || [])
   resultHTML=r.last?'<h1>Tu as gagné !</h1>':'<h1>Bien joué !</h1><p>Ta cible est éliminée. Tu récupères sa carte et ton QR code est renouvelé.</p>';
   location.hash='#/';
 }
+async function choosePerkColor(perk,color){
+  if(!['nameColor','cardColor'].includes(perk))
+    return alert('Récompense invalide.');
 
+  if(!PERK_COLORS[color])
+    return alert('Couleur invalide.');
+
+  const r = await transact(s=>{
+    const p = s.roster[meId];
+
+    if(!p || p.alive === false)
+      throw Error('Joueur introuvable.');
+
+    if(perk === 'nameColor'){
+      if((p.eliminations || 0) < 2)
+        throw Error('Tu n’as pas encore débloqué cette récompense.');
+
+      if(p.nameColor)
+        throw Error('Tu as déjà choisi la couleur de ton pseudo.');
+
+      p.nameColor = color;
+    }
+
+    if(perk === 'cardColor'){
+      if((p.eliminations || 0) < 5)
+        throw Error('Tu n’as pas encore débloqué cette récompense.');
+
+      if(p.cardColor)
+        throw Error('Tu as déjà choisi la couleur de ta carte.');
+
+      p.cardColor = color;
+    }
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  render();
+}
+
+async function acknowledgePerk8(){
+  const r = await transact(s=>{
+    const p = s.roster[meId];
+
+    if(!p || p.alive === false)
+      throw Error('Joueur introuvable.');
+
+    if((p.eliminations || 0) < 8)
+      throw Error('Tu n’as pas encore débloqué cette récompense.');
+
+    if(p.perk8Seen)
+      throw Error('Cette récompense a déjà été validée.');
+
+    p.perk8Seen = true;
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  render();
+}
 async function confirmSpecial(cardId,holderId,scannedToken){
   const r=await transact(s=>{
     if(s.settings.over) throw Error('La partie est terminée.');
@@ -1833,10 +2108,18 @@ classics.forEach(c => {
     });
     // Réinitialiser l'historique des cartes spéciales
 // au début d'une nouvelle partie.
-      active.forEach(id => {
-        s.roster[id].specialReceived = false;
-        s.roster[id].specialNotice = null;
-  });
+     active.forEach(id => {
+  const p = s.roster[id];
+
+  p.specialReceived = false;
+  p.specialNotice = null;
+
+  p.eliminations = 0;
+  p.nameColor = '';
+  p.cardColor = '';
+  p.perk8Seen = false;
+  p.lastPlayerMessageAt = 0;
+});
     s.settings.targetByPlayer = targetByPlayer;
     s.settings.cardByPlayer = cardByPlayer;
     s.settings.drawQueue = [];
@@ -1895,14 +2178,14 @@ async function sendMessage(index){
     const recipientIds = shuffled.slice(0, groupSize);
 
     // Enregistrement du message
-    s.messages[id] = {
-      id,
-      text,
-      t: Date.now(),
-      by: 'admin',
-      audience: 'selected',
-      recipientIds
-    };
+    s.messages[id]={
+  id,
+  text,
+  t:Date.now(),
+  by:'admin',
+  audience:'all',
+  priority:1
+};
 
     return {ok:true, count:recipientIds.length};
   });
@@ -1913,6 +2196,54 @@ async function sendMessage(index){
     alert('Message envoyé à ' + r.count + ' participant(s).');
     render();
   }
+}
+async function sendPlayerMessage(){
+  const text = $('#player-message-text')?.value.trim();
+
+  if(!text)
+    return alert('Écris un message avant de l’envoyer.');
+
+  if(text.length > 220)
+    return alert('Ton message est trop long.');
+
+  const id = uid();
+
+  const r = await transact(s=>{
+    const p = s.roster[meId];
+
+    if(!p || p.alive === false)
+      throw Error('Tu dois être en jeu.');
+
+    if((p.eliminations || 0) < 8 || !p.perk8Seen)
+      throw Error('Tu n’as pas débloqué ce pouvoir.');
+
+    const now = Date.now();
+    const last = p.lastPlayerMessageAt || 0;
+
+    if(now - last < 10000){
+      const remaining = Math.ceil((10000 - (now-last))/1000);
+      throw Error(`Patience ! Tu pourras envoyer un nouveau message dans ${remaining} seconde(s).`);
+    }
+
+    p.lastPlayerMessageAt = now;
+
+    s.messages[id] = {
+      id,
+      text,
+      t: now,
+      by: meId,
+      senderName: p.nickname || p.name,
+      audience: 'all',
+      priority: 2
+    };
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  alert('Ton message a été envoyé à tous les participants !');
+  render();
 }
 async function endGame(){
   if(!confirm('Terminer la soirée et calculer le classement ?'))return;
@@ -1930,6 +2261,11 @@ async function resetGame(){
   p.qrToken='';
   p.specialReceived=false;
   p.specialNotice=null;
+  p.eliminations=0;
+  p.nameColor='';
+  p.cardColor='';
+  p.perk8Seen=false;
+  p.lastPlayerMessageAt=0;
 });
 Object.values(fresh.cards).forEach(c => {
   c.status = 'available';
@@ -2082,6 +2418,17 @@ appRoot.addEventListener('click', async event=>{
   if(act==='send-message'){
     await sendMessage(Number(b.dataset.messageIndex));
   }
+  if(act==='choose-perk-color'){
+  await choosePerkColor(b.dataset.perk,b.dataset.color);
+}
+
+if(act==='acknowledge-perk8'){
+  await acknowledgePerk8();
+}
+
+if(act==='send-player-message'){
+  await sendPlayerMessage();
+}
   if(act==='end-game') await endGame();
   if(act==='reset-game') await resetGame();
   if(act==='dismiss-toast'){liveToast=null;render();}
@@ -2168,20 +2515,37 @@ appRoot.addEventListener('change',e=>{
 });
 
 function watchMessages(){
-  const msgs=Object.values(S.messages||{}).sort((a,b)=>a.t-b.t);
-  if(!msgs.length)return;
-  const latest=msgs[msgs.length-1];
-  if(latest.id===latestMessageId)return;
-  latestMessageId=latest.id;
+  const msgs = Object.values(S.messages || {})
+    .sort((a,b)=>a.t-b.t);
+
+  if(!msgs.length) return;
+
+  const latest = msgs[msgs.length-1];
+
+  if(latest.id === latestMessageId) return;
+
+  latestMessageId = latest.id;
+
   if(
-  latest.t > pageOpenedAt &&
-  !route().startsWith('admin') &&
-  (
-    latest.audience === 'all' ||
-    (latest.recipientIds || []).includes(meId)
-  )
-){
-    liveToast={text:latest.text,id:latest.id};
+    latest.t > pageOpenedAt &&
+    !route().startsWith('admin') &&
+    (latest.audience === 'all' || latest.audience === meId)
+  ){
+    const incomingPriority = latest.priority || 1;
+    const currentPriority = liveToast?.priority || 0;
+
+    // Un message de priorité inférieure ne peut pas écraser
+    // un message de priorité supérieure encore affiché.
+    if(incomingPriority >= currentPriority){
+      liveToast = {
+        text: latest.text,
+        id: latest.id,
+        priority: incomingPriority,
+        senderName: latest.senderName || ''
+      };
+
+      render();
+    }
   }
 }
 
