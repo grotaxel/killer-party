@@ -183,34 +183,46 @@
   inherits: false;
 }
 
-/* BOUTON SPÉCIALE */
+@property --rainbow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
 
+/* BOUTON SPÉCIALE — ÉTAT NON SÉLECTIONNÉ */
 .deck-nav button.special-tab,
 .deck-nav button.special-tab.secondary {
   position: relative;
   isolation: isolate;
-  border: 2px solid transparent !important;
+  border: 1px solid #48516a !important;
   background: #30374b !important;
+  color: #ffffff !important;
   overflow: visible;
 }
 
-/* Fond lorsque sélectionné */
-
-.deck-nav button.special-tab.active,
-.deck-nav button.special-tab.secondary.active {
-  background: #d3d1ff !important;
-  color: #10121c !important;
+/* TEXTE BLANC AU REPOS */
+.deck-nav button.special-tab .rainbow-text-static {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  background: none;
+  font-weight: 800;
 }
 
-/* CONTOUR ARC-EN-CIEL ANIMÉ */
+/* BOUTON SPÉCIALE — ÉTAT SÉLECTIONNÉ */
+.deck-nav button.special-tab.active,
+.deck-nav button.special-tab.secondary.active {
+  background: #30374b !important;
+  color: #ffffff !important;
+  border: 2px solid transparent !important;
+}
 
-.deck-nav button.special-tab::before {
+/* CONTOUR ARC-EN-CIEL ANIMÉ UNIQUEMENT À LA SÉLECTION */
+.deck-nav button.special-tab.active::before {
   content: "";
   position: absolute;
   inset: -2px;
   padding: 2px;
   border-radius: 14px;
-
   background: conic-gradient(
     from var(--rainbow-angle),
     #ff4d4d,
@@ -222,28 +234,22 @@
     #ff4dca,
     #ff4d4d
   );
-
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-
   animation: rainbowBorderFlow 3s linear infinite;
-
   filter: drop-shadow(0 0 4px #ffffff88);
   z-index: -1;
 }
 
 @keyframes rainbowBorderFlow {
-  to {
-    --rainbow-angle: 360deg;
-  }
+  to { --rainbow-angle: 360deg; }
 }
 
-/* TEXTE ARC-EN-CIEL FIXE */
-
-.deck-nav button.special-tab .rainbow-text-static {
+/* TEXTE ARC-EN-CIEL UNIQUEMENT À LA SÉLECTION */
+.deck-nav button.special-tab.active .rainbow-text-static {
   background: linear-gradient(
     90deg,
     #ff4d4d,
