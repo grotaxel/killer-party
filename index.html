@@ -420,6 +420,96 @@
   background: linear-gradient(145deg,#49336b,#2b2144);
   border-color: #c49aff;
 }
+/* ===== PSEUDOS MÉTALLISÉS — PERK 2 ===== */
+
+.perk-name {
+  display: inline-block;
+
+  background-image:
+    linear-gradient(
+      110deg,
+      var(--name-dark) 0%,
+      var(--name-main) 20%,
+      #cbd0d6 38%,
+      #17191e 52%,
+      var(--name-main) 70%,
+      #e1e4e8 84%,
+      var(--name-dark) 100%
+    ),
+    linear-gradient(
+      105deg,
+      transparent 42%,
+      rgba(255,255,255,0) 46%,
+      rgba(255,255,255,.95) 50%,
+      rgba(255,255,255,0) 54%,
+      transparent 58%
+    );
+
+  background-size:
+    100% 100%,
+    250% 100%;
+
+  background-position:
+    0 0,
+    100% 0;
+
+  background-repeat: no-repeat;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  animation: perkNameShine 10s linear infinite;
+}
+
+/* Rouge sang */
+
+.perk-name-red {
+  --name-dark: #650b16;
+  --name-main: #c51e30;
+}
+
+/* Vert toxique */
+
+.perk-name-green {
+  --name-dark: #064b32;
+  --name-main: #0d9b61;
+}
+
+/* Or impérial */
+
+.perk-name-gold {
+  --name-dark: #79500b;
+  --name-main: #d9a928;
+}
+
+/* Anciennes couleurs : compatibilité avec les choix déjà enregistrés */
+
+.legacy-name-rose {
+  color: #ff78a8;
+}
+
+.legacy-name-blue {
+  color: #67d9ff;
+}
+
+.legacy-name-purple {
+  color: #c49aff;
+}
+
+/* Reflet qui traverse le pseudo de droite à gauche */
+
+@keyframes perkNameShine {
+  0%, 78% {
+    background-position: 0 0, 100% 0;
+  }
+
+  100% {
+    background-position: 0 0, -100% 0;
+  }
+}
 
 /* Messages des joueurs : priorité supérieure au MJ */
 
@@ -479,6 +569,20 @@ const PERK_COLORS = {
     label: 'Violet',
     name: '#c49aff',
     card: 'linear-gradient(145deg,#49336b,#2b2144)'
+  }
+};
+const NAME_PERK_COLORS = {
+  red: {
+    label: 'Rouge sang',
+    gradient: 'linear-gradient(110deg,#650b16 0%,#c51e30 20%,#cbd0d6 38%,#17191e 52%,#a30e20 70%,#e1e4e8 84%,#650b16 100%)'
+  },
+  green: {
+    label: 'Vert toxique',
+    gradient: 'linear-gradient(110deg,#064b32 0%,#0d9b61 20%,#cbd0d6 38%,#17191e 52%,#087348 70%,#e1e4e8 84%,#064b32 100%)'
+  },
+  gold: {
+    label: 'Or impérial',
+    gradient: 'linear-gradient(110deg,#79500b 0%,#d9a928 20%,#e1e4e8 38%,#17191e 52%,#b78319 70%,#f4df9b 84%,#79500b 100%)'
   }
 };
 const TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
@@ -542,7 +646,11 @@ function normalize(data){
 }
 
 function cardById(id){ return id && S.cards ? S.cards[id] : null; }
-function players(){ return Object.entries(S.roster || {}).map(([id,p])=>({id,...p})); }
+function players(){
+  return Object.entries(S.roster || {})
+    .filter(([id,p]) => !p.isTestPerkProfile)
+    .map(([id,p])=>({id,...p}));
+}
 function alivePlayers(){ return players().filter(p=>p.alive !== false && p.registered); }
 function rankPlayers(){ return players().sort((a,b)=>(b.points||0)-(a.points||0)); }
 function myPlayer(){ return S && S.roster ? S.roster[meId] : null; }
@@ -745,25 +853,17 @@ function perkView(p){
 
   if(perk === 2){
     return `
-      <div class="brand">Killer Party · Récompense</div>
-      <section class="panel perk-panel center">
-        <div class="perk-icon">🎨</div>
-        <span class="tag gold">2 ÉLIMINATIONS</span>
-        <h1>Avantage débloqué !</h1>
-        <p>Bravo jeune ${genderText('{meurtrier|meurtrière}',p)} !</p>
-        <p>En récompense, tu peux choisir définitivement la couleur de ton pseudo.</p>
-        <h3>Choisis ta couleur :</h3>
-        <div class="perk-colors">
-          ${Object.entries(PERK_COLORS).map(([id,c])=>`
-            <button class="perk-color-button"
-              data-do="choose-perk-color"
-              data-perk="nameColor"
-              data-color="${id}"
-              style="color:${c.name}">
-              ${c.label}
-            </button>
-          `).join('')}
-        </div>
+      <div class="perk-colors">
+  ${Object.entries(NAME_PERK_COLORS).map(([id,c])=>`
+    <button class="perk-color-button"
+      data-do="choose-perk-color"
+      data-perk="nameColor"
+      data-color="${id}"
+      style="background:${c.gradient};color:white">
+      ${c.label}
+    </button>
+  `).join('')}
+      </div>
         <p class="tiny">Attention : ce choix est définitif !</p>
       </section>
     `;
@@ -920,6 +1020,78 @@ async function stopQrScanner() {
     stopButton.classList.add('hidden');
   }
 }
+async function generateTestPerkProfiles(){
+  if(!TEST_MODE) return alert('Mode test désactivé.');
+  if(!isAdmin) return alert('Accès organisateur nécessaire.');
+
+  const r = await transact(s=>{
+    s.settings = s.settings || {};
+    s.roster = s.roster || {};
+
+    const ids = s.settings.testPerkIds || {};
+
+    const profiles = [
+      {
+        level:2,
+        name:'TEST PERK 2',
+        eliminations:2,
+        nameColor:'',
+        cardColor:'',
+        perk8Seen:false
+      },
+      {
+        level:5,
+        name:'TEST PERK 5',
+        eliminations:5,
+        nameColor:'rose',
+        cardColor:'',
+        perk8Seen:false
+      },
+      {
+        level:8,
+        name:'TEST PERK 8',
+        eliminations:8,
+        nameColor:'rose',
+        cardColor:'rose',
+        perk8Seen:false
+      }
+    ];
+
+    profiles.forEach(config=>{
+      const id = ids[config.level] || uid();
+      ids[config.level] = id;
+
+      s.roster[id] = {
+        name:config.name,
+        nickname:config.name,
+        gender:'x',
+        registered:true,
+        alive:true,
+        points:0,
+        eliminations:config.eliminations,
+        nameColor:config.nameColor,
+        cardColor:config.cardColor,
+        perk8Seen:config.perk8Seen,
+        lastPlayerMessageAt:0,
+        specialReceived:false,
+        specialNotice:null,
+        classicCardId:'',
+        qrToken:'',
+        specialCardId:'',
+        isTestPerkProfile:true
+      };
+    });
+
+    s.settings.testPerkIds = ids;
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  alert('Les trois profils QR de test sont prêts.');
+  render();
+}
 function testView(){
   if(!TEST_MODE){
     return `<section class="panel danger">
@@ -937,6 +1109,12 @@ function testView(){
   const masterId = S.settings.testMasterId || '';
   const master = masterId ? S.roster[masterId] : null;
   const victims = players().filter(p => p.id !== masterId);
+  const perkIds = S.settings.testPerkIds || {};
+  const perkTests = [
+    {level:2,label:'Perk 2 — Couleur du pseudo'},
+    {level:5,label:'Perk 5 — Couleur de la carte'},
+    {level:8,label:'Perk 8 — Pouvoir spécial'}
+  ];
 
   return `
     <div class="top">
@@ -974,6 +1152,36 @@ function testView(){
       ` : ''}
     </section>
 
+        <section class="panel">
+      <h2>QR codes directs — Tests perks</h2>
+
+      <p class="muted">
+        Chaque QR ouvre directement l'écran correspondant,
+        sans avoir besoin de réaliser les éliminations.
+        Les choix sont réellement enregistrés dans la base de test.
+      </p>
+
+      <button class="full good" data-do="test-generate-perk-profiles">
+        Générer / réinitialiser les 3 QR codes
+      </button>
+
+      ${perkTests.map(test=>{
+        const id = perkIds[test.level];
+        const exists = id && S.roster[id];
+
+        return `
+          <div class="panel center" style="margin-top:12px">
+            <strong>${test.label}</strong>
+
+            ${exists
+              ? qrMarkup(urlFor(`test-perk/${test.level}/${id}`))
+              : '<p class="tiny muted">QR non généré</p>'
+            }
+          </div>
+        `;
+      }).join('')}
+    </section>
+
     ${master ? `
       <section class="panel">
         <h2>QR codes des victimes</h2>
@@ -1000,7 +1208,53 @@ function testView(){
     ` : ''}
   `;
 }
+function testPerkView(level,id){
+  if(!TEST_MODE){
+    return `
+      <section class="panel danger">
+        <h1>Mode test désactivé</h1>
+      </section>
+    `;
+  }
 
+  const allowedLevels = [2,5,8];
+  const p = S.roster[id];
+
+  if(
+    !allowedLevels.includes(level) ||
+    !p ||
+    !p.isTestPerkProfile ||
+    S.settings.testPerkIds?.[level] !== id
+  ){
+    return `
+      <section class="panel danger">
+        <h1>QR de test invalide</h1>
+      </section>
+    `;
+  }
+
+  meId = id;
+
+  if(pendingPerk(p) === level){
+    return perkView(p);
+  }
+
+  return `
+    <div class="brand">Killer Party · Test</div>
+
+    <section class="panel center">
+      <h1>Test terminé !</h1>
+      <p>${esc(p.name)}</p>
+      <p class="muted">
+        Cette récompense a déjà été validée.
+      </p>
+      <p class="tiny">
+        Retourne dans l'espace organisateur pour
+        réinitialiser les trois profils QR.
+      </p>
+    </section>
+  `;
+}
 async function generateTestSimulation(){
   if(!TEST_MODE) return alert('Mode test désactivé.');
 
@@ -1092,12 +1346,17 @@ async function generateTestSimulation(){
   alert('Simulation créée : 25 joueurs et 25 cartes.');
   render();
 }
+
+
 function render(){
   if(!S) return;
   const r = route(); lastRenderedRoute = r;
   const parts = r.split('/');
-  if(r==='admin') appRoot.innerHTML = adminView();
-else if(r==='test') appRoot.innerHTML = testView();
+   if(r==='admin') appRoot.innerHTML = adminView();
+  else if(r==='test') appRoot.innerHTML = testView();
+  else if(parts[0]==='test-perk' && parts[1] && parts[2]){
+    appRoot.innerHTML = testPerkView(Number(parts[1]),parts[2]);
+  }
 else if(r==='edit-profile') appRoot.innerHTML = profileEditView();
 else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
@@ -1253,12 +1512,18 @@ function homeView(){
     `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Ta cible doit être scannée après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
     ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel special center ${sp.type==='skull'?'skull':''}"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite et créditer tes points.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
   ];
-  const nameColor = PERK_COLORS[p.nameColor]?.name || '';
+  const nameColorClass = NAME_PERK_COLORS[p.nameColor]
+  ? `perk-name perk-name-${p.nameColor}`
+  : ({
+      rose: 'legacy-name-rose',
+      blue: 'legacy-name-blue',
+      purple: 'legacy-name-purple'
+    }[p.nameColor] || '');
 return `
   <div class="top">
     <div>
       <div class="brand">Killer Party</div>
-      <h1 style="${nameColor ? `color:${nameColor}` : ''}">
+      <h1 class="${nameColorClass}">
         ${esc(p.nickname||p.name)}
       </h1>
     </div>
@@ -2034,8 +2299,12 @@ async function choosePerkColor(perk,color){
   if(!['nameColor','cardColor'].includes(perk))
     return alert('Récompense invalide.');
 
-  if(!PERK_COLORS[color])
-    return alert('Couleur invalide.');
+  if(
+  perk === 'nameColor'
+    ? !NAME_PERK_COLORS[color]
+    : !PERK_COLORS[color]
+)
+  return alert('Couleur invalide.');
 
   const r = await transact(s=>{
     const p = s.roster[meId];
@@ -2502,6 +2771,11 @@ if(act==='test-tools'){
 
 if(act==='test-generate'){
   await generateTestSimulation();
+}
+
+if(act==='test-generate-perk-profiles'){
+  await generateTestPerkProfiles();
+  return;
 }
 
 if(act==='test-use-master'){
