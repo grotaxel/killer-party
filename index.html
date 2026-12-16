@@ -307,6 +307,7 @@ function registrationView(){
 function rulesView(p){
   return `<div class="brand">Killer Party</div><h1>Salut ${esc(p.nickname || p.name)} !</h1><p class="muted">Voici les règles essentielles avant ton premier tirage.</p>
   <section class="panel"><ol class="rulelist">
+    <h2>Bienvenue dans Killer Party !</h2>
     <li>Tu reçois une carte classique avec une cible précise, une action et parfois un bonus.</li>
     <li>Quand tu réussis ton action sur ta cible, scanne son QR code. Tu marques ${BASE_POINTS} point, plus ${BONUS_POINTS} si le bonus est réussi.</li>
     <li>Ta cible est éliminée. Tu récupères sa carte classique et ton QR code personnel est renouvelé.</li>
