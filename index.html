@@ -768,6 +768,16 @@
   background: #505978;
   color: white;
 }
+/* Informations principales — Ta situation */
+.player-status-highlight {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.player-status-tag {
+  font-size: 14px;
+  padding: 5px 10px;
+}
   </style>
 </head>
 <body>
@@ -1540,14 +1550,16 @@ return `
 </div>`:''}
     <section class="panel">
   <div class="rowhead">
-    <strong>Ta situation</strong>
-    <span class="tag ok">En jeu</span>
-  </div>
+  <strong>Ta situation</strong>
+  <span class="tag ok player-status-tag">En jeu</span>
+</div>
   <p class="muted">
     Garde ton QR personnel accessible lorsque tu es ${genderText('{éliminé|éliminée}',p)}. Si tu effectues une élimination,
     vérifie que ton action et ton QR code ont bien changé.
   </p>
-  <p class="tiny">Éliminations réussies : ${p.eliminations || 0}</p>
+  <p class="player-status-highlight">
+  Éliminations réussies : ${p.eliminations || 0}
+</p>
 </section>
 
 ${(p.eliminations || 0) >= 8 && p.perk8Seen ? `
