@@ -1434,7 +1434,7 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
 function registrationView(){
   const invited = players().filter(p=>!p.registered);
   if(!invited.length) return `<section class="panel"><h2>Inscriptions fermées</h2><p class="muted">Tous les participants prévus sont déjà inscrits, ou l’organisateur n’a pas encore ajouté de participants.</p><a class="button secondary full" href="#/admin">Espace organisateur</a></section>`;
-  return `<div class="brand">Killer Party · Inscription</div><h1>Bienvenue dans le jeu.</h1><p class="muted">Sélectionne ton nom dans la liste préparée par l’organisateur, puis choisis ton pseudo et ton genre d’affichage.</p>
+  return `<div class="brand">Killer Party · Inscription</div><h1>Bienvenue dans le jeu.</h1><p class="muted">Sélectionne ton nom dans la liste, puis choisis ton pseudo et ton genre d’affichage.</p>
     <section class="panel">
       <label>Ton nom</label><select id="join-name"><option value="">Sélectionner ton nom…</option>${invited.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
       <label>Ton pseudo</label><input id="join-nick" maxlength="30" placeholder="Ex. MarGOAT, B5, l'Eclair jaune du Portugal, Shino, le Bourré du Troca, ...">
@@ -1499,15 +1499,15 @@ function homeView(){
   <div class="brand">Killer Party</div>
   <h1>Salut ${esc(p.nickname||p.name)}.</h1>
   <section class="panel">
-    <p class="muted">Tu es bien inscrit(e). L’organisateur n’a pas encore lancé la partie.</p>
-    <span class="pill">En attente du départ.</span>
+    <p class="muted">Tu es bien ${genderText('{inscrit|inscrite}',p)}. Partie en attente, patience poto.</p>
+    <span class="pill">Un verre en attendant ?</span>
     <button class="secondary full" data-do="edit-profile">Modifier mes informations</button>
   </section>
 `;
   if(!p.classicCardId) return rulesView(p);
   const c = cardById(p.classicCardId), sp = cardById(p.specialCardId);
   const slides = [
-    `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Ta cible doit être scannée après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
+    `<div class="deck-slide">${cardHTML(c,p)}<section class="panel center"><h3>Ton QR code personnel</h3><p class="muted">Tu dois scanner celui de ta cible après la réussite de ton action.</p>${qrMarkup(urlFor('q/'+p.qrToken))}<p class="tiny">Ce QR code change après chaque élimination.</p></section></div>`,
     ...(sp ? [`<div class="deck-slide">${cardHTML(sp,p)}<section class="panel special center ${sp.type==='skull'?'skull':''}"><h3>QR de validation spéciale</h3><p class="muted">C’est la cible qui scanne ce code pour confirmer ta réussite et créditer tes points.</p>${qrMarkup(urlFor('s/'+sp.token))}${sp.status==='completed'?'<span class="tag ok">Carte validée</span>':''}</section></div>`] : [])
   ];
   const nameColorClass = NAME_PERK_COLORS[p.nameColor]
@@ -1544,7 +1544,7 @@ return `
     <span class="tag ok">En jeu</span>
   </div>
   <p class="muted">
-    Garde ton QR personnel accessible. Après une élimination,
+    Garde ton QR personnel accessible lorsque tu es ${genderText('{éliminé|éliminée}',p)}. Si tu effectues une élimination,
     vérifie que ton action et ton QR code ont bien changé.
   </p>
   <p class="tiny">Éliminations réussies : ${p.eliminations || 0}</p>
@@ -1568,7 +1568,7 @@ ${(p.eliminations || 0) >= 8 && p.perk8Seen ? `
 
 <section class="panel center">
   <h2>Scanner un joueur</h2>
-  <p class="muted">Scanne le QR code de la personne concernée pour accéder à la validation.</p>
+  <p class="muted">Scanne le QR code de ta cible pour valider ton action.</p>
   <button class="full" data-do="start-scanner">📷 Scanner un QR code</button>
   <div id="qr-reader" class="hidden" style="margin-top:15px;width:100%;"></div>
   <button class="secondary full hidden" id="stop-scanner" data-do="stop-scanner">Fermer le scanner</button>
