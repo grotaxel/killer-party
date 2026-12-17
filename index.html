@@ -2162,6 +2162,7 @@ if (special.title === DANCE_PARTNER_CARD_TITLE) {
     const dancePairId = uid();
 
     special.dancePairId = dancePairId;
+    special.dancePairOriginal = true;
 
     // Créer une copie indépendante de la carte originale.
     const copyId = uid();
@@ -3312,6 +3313,7 @@ Object.entries(fresh.cards).forEach(([cardId, c]) => {
 
   // Nettoyer l'identifiant de paire sur la carte originale.
   delete c.dancePairId;
+  delete c.dancePairOriginal;
 
   c.status = 'available';
   c.holderId = '';
