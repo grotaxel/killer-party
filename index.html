@@ -1658,7 +1658,7 @@ const cardsList = cards.map(c => {
     ? (S.roster[c.targetId]?.name ||
       (c.targetMode==='random'?'Aléatoire':'À définir'))
     : c.targetMode==='all'
-      ? 'N'importe qui'
+      ? "N'importe qui"
       : `${(c.targetIds||[]).length} personne(s)`;
 
   return `<div class="rowitem">
@@ -2905,7 +2905,7 @@ targetIds = targetMode === 'group'
 const description = $('#editor-target-description')?.value.trim() || '';
 
 previewTarget = targetMode === 'all'
-  ? 'N'importe qui'
+  ? "N'importe qui"
   : targetMode === 'custom'
     ? description || 'Catégorie personnalisée'
     : targetIds.map(id=>S.roster[id]?.name || '').filter(Boolean).join(', ') || 'Groupe à définir';
