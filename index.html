@@ -1618,7 +1618,7 @@ function adminView(){
 
 const cardsHtml = cardCategories.map(category => {
 const cards = Object.values(S.cards)
-.filter(c => c.type === category.type)
+.filter(c => c.type === category.type && !c.dancePairCopy)
 .sort((a,b) =>
 String(a.title || '').localeCompare(
 String(b.title || ''),
@@ -2173,7 +2173,8 @@ if (special.title === DANCE_PARTNER_CARD_TITLE) {
       holderId: partnerId,
       token: uid(),
       reservedForId: '',
-      dancePairId
+      dancePairId,
+      dancePairCopy: true
     };
 
     s.cards[copyId] = copy;
@@ -3302,7 +3303,16 @@ async function resetGame(){
   p.perk8Seen=false;
   p.lastPlayerMessageAt=0;
 });
-Object.values(fresh.cards).forEach(c => {
+Object.entries(fresh.cards).forEach(([cardId, c]) => {
+  // Supprimer les copies créées automatiquement pour les cartes en duo.
+  if (c.dancePairCopy) {
+    delete fresh.cards[cardId];
+    return;
+  }
+
+  // Nettoyer l'identifiant de paire sur la carte originale.
+  delete c.dancePairId;
+
   c.status = 'available';
   c.holderId = '';
   c.token = '';
