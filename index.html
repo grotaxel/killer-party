@@ -2319,7 +2319,6 @@ if(victim.specialCardId){
     // On exclut le joueur éliminé ET son éliminateur.
     const eligible = Object.entries(s.roster).filter(([id,p]) =>
       id !== victimId &&
-      id !== meId &&
       p.registered &&
       p.alive !== false &&
       !p.specialReceived &&
