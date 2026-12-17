@@ -1234,19 +1234,20 @@ function cardHTML(c,p){
   : c.type==='star'
     ? 'Carte étoile <span class="special-title-emoji">⭐</span>'
     : 'Carte tête de mort <span class="special-title-emoji">💀</span>';
-  const target = c.previewTarget ||
-  (c.title === DANCE_PARTNER_CARD_TITLE
+  const target =
+  c.title === DANCE_PARTNER_CARD_TITLE
     ? 'Ta moitié'
-    : c.type==='classic'
-      ? (S.roster[c.targetId]?.name || 'Cible à définir')
-      : c.targetMode==='all'
-        ? 'N’importe qui'
-        : c.targetMode==='custom'
-          ? (c.targetDescription || 'Catégorie personnalisée')
-          : (c.targetIds||[])
-              .map(id=>S.roster[id]?.name||'')
-              .filter(Boolean)
-              .join(', ') || 'Groupe à définir');
+    : c.previewTarget ||
+      (c.type === 'classic'
+        ? (S.roster[c.targetId]?.name || 'Cible à définir')
+        : c.targetMode === 'all'
+          ? 'N’importe qui'
+          : c.targetMode === 'custom'
+            ? (c.targetDescription || 'Catégorie personnalisée')
+            : (c.targetIds || [])
+                .map(id => S.roster[id]?.name || '')
+                .filter(Boolean)
+                .join(', ') || 'Groupe à définir');
   const cardColorClass =
   c.type === 'classic' && PERK_COLORS[p?.cardColor]
     ? `player-card-${p.cardColor}`
