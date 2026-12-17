@@ -1682,7 +1682,14 @@ return `
     <div class="stats"><div class="stat"><strong>${ps.length}</strong><span>Participants prévus</span></div><div class="stat"><strong>${active.length}</strong><span>Inscrits en jeu</span></div><div class="stat"><strong>${classic.length}</strong><span>Cartes classiques</span></div></div>
     ${S.settings.over?`<section class="panel"><h2>Partie terminée</h2>${endView()}<button class="secondary full" data-do="reopen">Rouvrir la partie</button></section>`:''}
     <section class="panel"><h2>1. Participants</h2><p class="muted">Ajoute les personnes attendues avant de leur faire scanner le QR d’inscription.</p><label>Nom du participant</label><input id="new-person" placeholder="Prénom"><button class="full" data-do="add-person">Ajouter le participant</button>
-      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${!S.settings.started && !S.settings.over?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
+      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${S.settings.started && !S.settings.over && p.alive !== false && p.classicCardId
+  ? `<button class="secondary" data-do="reassign-classic-card" data-person="${esc(p.id)}">Réattribuer la carte</button>`
+  : ''
+}
+${!S.settings.started && !S.settings.over
+  ? `<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`
+  : ''
+}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
       <h3>QR code d’inscription</h3><p class="muted">À afficher ou à partager une fois tous les noms ajoutés.</p>${qrMarkup(urlFor(''))}<p class="tiny center">${esc(urlFor(''))}</p>
     </section>
     <section class="panel"><h2>2. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
@@ -3026,6 +3033,173 @@ let card={
 if(r.err) alert(r.err);
 else render();
 }
+
+async function reassignClassicCard(playerId) {
+  const player = S.roster[playerId];
+
+  if (!isAdmin) return alert("Accès réservé à l'organisateur.");
+  if (!S.settings.started || S.settings.over)
+    return alert("La partie doit être en cours.");
+  if (!player || player.alive === false || !player.classicCardId)
+    return alert("Ce joueur ne possède pas de carte classique active.");
+
+  const availableCards = Object.values(S.cards).filter(c =>
+    c.type === 'classic' &&
+    c.status === 'available' &&
+    !c.reservedForId
+  );
+
+  const oldCard = S.cards[player.classicCardId];
+  if (!oldCard) return alert("Carte actuelle introuvable.");
+
+  let newCardId = oldCard.id;
+
+  if (availableCards.length > 0) {
+    const choices = availableCards
+      .map((c, i) => `${i + 1}. ${c.title}`)
+      .join('\n');
+
+    const answer = prompt(
+      `Réattribuer la carte de ${player.nickname || player.name}.\n\n` +
+      `Carte actuelle : ${oldCard.title}\n\n` +
+      `Choisis une nouvelle carte (numéro), ou 0 pour conserver la carte actuelle :\n\n${choices}`,
+      '0'
+    );
+
+    if (answer === null) return;
+
+    const choice = Number(answer);
+
+    if (!Number.isInteger(choice) || choice < 0 || choice > availableCards.length)
+      return alert("Choix invalide.");
+
+    if (choice > 0) newCardId = availableCards[choice - 1].id;
+  } else {
+    alert("Aucune autre carte classique n'est disponible. Tu peux néanmoins changer la cible.");
+  }
+
+  const active = Object.entries(S.roster)
+    .filter(([id, p]) =>
+      id !== playerId &&
+      p.registered &&
+      p.alive !== false
+    );
+
+  const targetByPlayer = S.settings.targetByPlayer || {};
+  const currentTarget = targetByPlayer[playerId];
+
+  const targetChoices = active
+    .map(([id, p], i) => `${i + 1}. ${p.nickname || p.name}`)
+    .join('\n');
+
+  const targetAnswer = prompt(
+    `Nouvelle cible de ${player.nickname || player.name}.\n` +
+    `Cible actuelle : ${S.roster[currentTarget]?.name || 'Inconnue'}\n\n` +
+    `Choisis une cible parmi les joueurs en vie :\n\n${targetChoices}`,
+    String(Math.max(1, active.findIndex(([id]) => id === currentTarget) + 1))
+  );
+
+  if (targetAnswer === null) return;
+
+  const targetChoice = Number(targetAnswer);
+
+  if (
+    !Number.isInteger(targetChoice) ||
+    targetChoice < 1 ||
+    targetChoice > active.length
+  ) return alert("Choix de cible invalide.");
+
+  const newTargetId = active[targetChoice - 1][0];
+
+  const r = await transact(s => {
+    if (!s.settings.started || s.settings.over)
+      throw Error("La partie n'est plus en cours.");
+
+    const p = s.roster[playerId];
+    if (!p || p.alive === false || !p.classicCardId)
+      throw Error("Ce joueur ne possède plus de carte active.");
+
+    const previousCard = s.cards[p.classicCardId];
+    const replacement = s.cards[newCardId];
+
+    if (!previousCard || previousCard.status !== 'assigned')
+      throw Error("La carte actuelle n'est plus attribuée.");
+
+    if (newCardId !== previousCard.id) {
+      if (
+        !replacement ||
+        replacement.type !== 'classic' ||
+        replacement.status !== 'available'
+      ) throw Error("La nouvelle carte n'est plus disponible.");
+
+      previousCard.status = 'available';
+      previousCard.holderId = '';
+      previousCard.token = '';
+      previousCard.targetId = '';
+      previousCard.targetMode = 'random';
+
+      replacement.status = 'assigned';
+      replacement.holderId = playerId;
+      replacement.token = uid();
+
+      p.classicCardId = replacement.id;
+    } else {
+      previousCard.token = uid();
+    }
+
+    const targets = s.settings.targetByPlayer || {};
+    const oldTargetId = targets[playerId];
+
+    if (!oldTargetId || !s.roster[oldTargetId] || s.roster[oldTargetId].alive === false)
+      throw Error("La cible actuelle est introuvable.");
+
+    if (newTargetId !== oldTargetId) {
+      const predecessorId = Object.keys(targets).find(id =>
+        id !== playerId && targets[id] === newTargetId
+      );
+
+      if (!predecessorId)
+        throw Error("Impossible de préserver la boucle des cibles.");
+
+      // Échanger les deux destinations pour conserver une boucle unique.
+      targets[predecessorId] = oldTargetId;
+      targets[playerId] = newTargetId;
+
+      const predecessor = s.roster[predecessorId];
+      const predecessorCard = s.cards[predecessor?.classicCardId];
+
+      if (predecessorCard && predecessorCard.status === 'assigned')
+        predecessorCard.targetId = oldTargetId;
+    }
+
+    s.settings.targetByPlayer = targets;
+
+    const currentCard = s.cards[p.classicCardId];
+    currentCard.targetId = newTargetId;
+    currentCard.targetMode = 'manual';
+
+    const cardByPlayer = s.settings.cardByPlayer || {};
+    cardByPlayer[playerId] = currentCard.id;
+    s.settings.cardByPlayer = cardByPlayer;
+
+    p.qrToken = uid();
+
+    addLog(s, {
+      text:
+        `L'organisateur a réattribué la carte classique de ` +
+        `${p.nickname || p.name}. Nouvelle carte : "${currentCard.title}", ` +
+        `nouvelle cible : ${s.roster[newTargetId].nickname || s.roster[newTargetId].name}.`
+    });
+
+    return {ok:true};
+  });
+
+  if (r.err) return alert(r.err);
+
+  render();
+  alert("La carte classique a été réattribuée avec succès !");
+}
+
 async function randomizeTargets(){
   const r=await transact(s=>{const ids=Object.keys(s.roster).filter(id=>s.roster[id].registered);if(ids.length<2)throw Error('Il faut au moins deux joueurs inscrits pour attribuer les cibles.');let n=0;Object.values(s.cards).forEach(c=>{if(c.type==='classic' && c.status==='available'){c.targetMode='random';c.targetId='';n++;}});return {count:n};});
   if(r.err) alert(r.err); else alert(`${r.count} carte(s) seront attribuées à une cible aléatoire au moment du tirage.`);
@@ -3383,6 +3557,9 @@ appRoot.addEventListener('click', async event=>{
   if(act==='admin-login'){if($('#admin-pin')?.value===ADMIN_PIN){isAdmin=true;render();}else alert('Code incorrect.');}
   if(act==='admin-logout'){isAdmin=false;location.hash='#/';}
   if(act==='add-person') await addPerson();
+  if(act === 'reassign-classic-card') {
+  await reassignClassicCard(b.dataset.person);
+  }
   if(act==='delete-person'){
   const id=b.dataset.person;
   const person=S.roster[id];
