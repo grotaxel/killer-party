@@ -1700,11 +1700,26 @@ return `
       </div>
     </div>
     <div class="btnrow">
-      <span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">
-        ${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}
-      </span>
-      ${!S.settings.started && !S.settings.over?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}
-    </div>
+  <span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">
+    ${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}
+  </span>
+
+  ${S.settings.started && !S.settings.over && p.alive!==false && p.classicCardId
+    ? `<button class="secondary"
+        data-do="reassign-classic-card"
+        data-person="${esc(p.id)}">
+        Modifier carte / cible
+      </button>`
+    : ''}
+
+  ${!S.settings.started && !S.settings.over
+    ? `<button class="danger"
+        data-do="delete-person"
+        data-person="${esc(p.id)}">
+        Retirer
+      </button>`
+    : ''}
+</div>
   </div>`;
 }).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
       <h3>QR code d’inscription</h3><p class="muted">À afficher ou à partager une fois tous les noms ajoutés.</p>${qrMarkup(urlFor(''))}<p class="tiny center">${esc(urlFor(''))}</p>
