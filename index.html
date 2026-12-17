@@ -1682,14 +1682,31 @@ return `
     <div class="stats"><div class="stat"><strong>${ps.length}</strong><span>Participants prévus</span></div><div class="stat"><strong>${active.length}</strong><span>Inscrits en jeu</span></div><div class="stat"><strong>${classic.length}</strong><span>Cartes classiques</span></div></div>
     ${S.settings.over?`<section class="panel"><h2>Partie terminée</h2>${endView()}<button class="secondary full" data-do="reopen">Rouvrir la partie</button></section>`:''}
     <section class="panel"><h2>1. Participants</h2><p class="muted">Ajoute les personnes attendues avant de leur faire scanner le QR d’inscription.</p><label>Nom du participant</label><input id="new-person" placeholder="Prénom"><button class="full" data-do="add-person">Ajouter le participant</button>
-      <div class="divider"></div>${ps.map(p=>`<div class="rowitem rowhead"><div><strong>${esc(p.name)}</strong><div class="tiny">${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}</div></div><div class="btnrow"><span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}</span>${S.settings.started && !S.settings.over && p.alive !== false && p.classicCardId
-  ? `<button class="secondary" data-do="reassign-classic-card" data-person="${esc(p.id)}">Réattribuer la carte</button>`
-  : ''
-}
-${!S.settings.started && !S.settings.over
-  ? `<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`
-  : ''
-}</div></div>`).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
+      <div class="divider"></div>${ps.map(p=>{
+  const targetId = S.settings.targetByPlayer?.[p.id];
+  const target = targetId ? S.roster[targetId] : null;
+  const cardId = p.classicCardId || S.settings.cardByPlayer?.[p.id];
+  const card = cardId ? S.cards[cardId] : null;
+
+  return `<div class="rowitem rowhead">
+    <div>
+      <strong>${esc(p.name)}</strong>
+      <div class="tiny">
+        ${p.registered?`Inscrit · pseudo : ${esc(p.nickname||'—')}`:'En attente d’inscription'}
+      </div>
+      <div class="tiny">
+        Cible : ${esc(target ? (target.nickname||target.name) : '—')}
+        · Carte : ${esc(card?.title || '—')}
+      </div>
+    </div>
+    <div class="btnrow">
+      <span class="tag ${p.alive===false?'bad':p.registered?'ok':''}">
+        ${p.alive===false?'Éliminé':p.registered?'Inscrit':'Invité'}
+      </span>
+      ${!S.settings.started && !S.settings.over?`<button class="danger" data-do="delete-person" data-person="${esc(p.id)}">Retirer</button>`:''}
+    </div>
+  </div>`;
+}).join('')||'<p class="muted">Aucun participant ajouté.</p>'}
       <h3>QR code d’inscription</h3><p class="muted">À afficher ou à partager une fois tous les noms ajoutés.</p>${qrMarkup(urlFor(''))}<p class="tiny center">${esc(urlFor(''))}</p>
     </section>
     <section class="panel"><h2>2. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
