@@ -36,7 +36,14 @@
 }.panel.danger{border-color:#713b4b}
     label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#121621;color:var(--text);font:inherit;outline:none}textarea{min-height:82px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #8a86ff22}
     button,.button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#10121c;font:inherit;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}button.secondary,.button.secondary{background:#30374b;color:var(--text);border:1px solid #48516a}button.danger{background:#8c3349;color:white}button.good{background:var(--good);color:#082218}button:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow>*{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:12px;background:#111621;border:1px solid var(--line);border-radius:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
-    .pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}.qr{background:white;border-radius:13px;padding:12px;width:max-content;max-width:100%;margin:12px auto}.qr canvas,.qr img{display:block;max-width:100%}.center{text-align:center}.rulelist{padding-left:22px;color:var(--muted)}.rulelist li{padding:4px 0}.card-label{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.special .card-label{color:var(--gold)}.card-action{font-size:20px;line-height:1.35;font-weight:700;margin:12px 0}.detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wheelwrap{text-align:center;padding:15px 0}.wheel{width:min(72vw,290px);height:min(72vw,290px);margin:10px auto 16px;border:8px solid #33394c;border-radius:50%;background:conic-gradient(#4b49a7 0 30deg,#318f82 30deg 60deg,#c58b36 60deg 90deg,#4b49a7 90deg 120deg,#318f82 120deg 150deg,#242a3a 150deg 180deg,#4b49a7 180deg 210deg,#318f82 210deg 240deg,#c58b36 240deg 270deg,#4b49a7 270deg 300deg,#318f82 300deg 330deg,#242a3a 330deg 360deg);box-shadow:0 0 0 4px #151925,0 14px 40px #0008;position:relative;transition:transform 6s cubic-bezier(.12,.72,.08,1)}.wheel:after{content:"";position:absolute;inset:38%;background:#151925;border:4px solid #59617b;border-radius:50%}.pointer{width:0;height:0;margin:0 auto -8px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);position:relative;z-index:2}
+    .pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}.qr{background:white;border-radius:13px;padding:12px;width:max-content;max-width:100%;margin:12px auto}.qr canvas,.qr img{display:block;max-width:100%}.center{text-align:center}.rulelist{padding-left:22px;color:var(--muted)}.rulelist li{padding:4px 0}.card-label{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.special .card-label{color:var(--gold)}.card-action{font-size:20px;line-height:1.35;font-weight:700;margin:12px 0}.card-action-subtitle {
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #c3c9d8;
+  margin: -4px 0 12px;
+  white-space: pre-wrap;
+}.detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wheelwrap{text-align:center;padding:15px 0}.wheel{width:min(72vw,290px);height:min(72vw,290px);margin:10px auto 16px;border:8px solid #33394c;border-radius:50%;background:conic-gradient(#4b49a7 0 30deg,#318f82 30deg 60deg,#c58b36 60deg 90deg,#4b49a7 90deg 120deg,#318f82 120deg 150deg,#242a3a 150deg 180deg,#4b49a7 180deg 210deg,#318f82 210deg 240deg,#c58b36 240deg 270deg,#4b49a7 270deg 300deg,#318f82 300deg 330deg,#242a3a 330deg 360deg);box-shadow:0 0 0 4px #151925,0 14px 40px #0008;position:relative;transition:transform 6s cubic-bezier(.12,.72,.08,1)}.wheel:after{content:"";position:absolute;inset:38%;background:#151925;border:4px solid #59617b;border-radius:50%}.pointer{width:0;height:0;margin:0 auto -8px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);position:relative;z-index:2}
     .deck{position:relative;overflow:hidden;touch-action:pan-y}.deck-track{display:flex;transition:transform .28s ease}.deck-slide{min-width:100%;padding:0 1px}.deck-nav{display:flex;justify-content:center;gap:8px;margin:10px}.deck-nav button{min-height:36px;padding:7px 12px;font-size:13px}.deck-nav button.active{background:var(--accent);color:#10121c}.toast{position:sticky;top:8px;z-index:5;background:#f1d58a;color:#271e0d;padding:15px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px}.toast strong{display:block}.rowitem{padding:11px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;border-radius:7px;padding:3px 7px;background:#313950;color:#dfe3f7}.tag.ok{background:#174b3a;color:#a6f1ce}.tag.bad{background:#542638;color:#ffc1ce}.tag.gold{background:#584728;color:#ffe0a2}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--muted);font-weight:600}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#2c281e;color:#f4dfb1;border-radius:0 10px 10px 0;font-size:13px}.hidden{display:none!important}.divider{height:1px;background:var(--line);margin:16px 0}.smalllink{background:none;color:var(--muted);padding:4px;font-size:12px;text-decoration:underline;min-height:unset}.foot{margin-top:28px;text-align:center;color:#767f96;font-size:11px}
     /* ===== TRANSITION ROUE / CARTE ===== */
 
@@ -1236,7 +1243,13 @@ return `<section class="panel ${c.type==='classic'?'':'special'} ${c.type==='sku
     <div class="card-label">${typeName}</div>
     <h2 style="margin:8px 0">${esc(c.title || '')}</h2>
     <div class="detail"><div class="tiny">CIBLE</div><strong>${esc(target)}</strong></div>
-    <div class="detail"><div class="tiny">ACTION</div><div class="card-action">${genderText(esc(c.action),p)}</div></div>
+    <div class="detail">
+  <div class="tiny">ACTION</div>
+  <div class="card-action">${genderText(esc(c.action),p)}</div>
+  ${c.actionSubtitle
+    ? `<div class="card-action-subtitle">${genderText(esc(c.actionSubtitle),p)}</div>`
+    : ''}
+</div>
     <div class="detail"><div class="tiny">BONUS</div><p>${c.type!=='classic' ? `+${SPECIAL_POINTS} points si la cible confirme` : c.bonus ? `+${BONUS_POINTS} point si ${genderText(esc(c.bonus),p)}` : 'Pas de bonus'}</p></div>
     ${c.type!=='classic'?`<p class="tiny">Carte spéciale facultative — ${SPECIAL_POINTS} points à la validation.</p>`:''}
   </section>`;
@@ -1662,7 +1675,14 @@ return `
     <section class="panel"><h2>2. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
       <label>Type de carte</label><select id="card-type"><option value="classic">Classique</option><option value="star">Étoile ⭐</option><option value="skull">Tête de mort 💀</option></select>
       <label>Titre / nom court</label><input id="card-title" placeholder="Ex. Le toast improbable">
-      <label>Action</label><textarea id="card-action" placeholder="Décris le défi…"></textarea>
+      <label>Action</label>
+<textarea id="card-action" placeholder="Décris le défi…"></textarea>
+
+<label>Sous-texte (facultatif)</label>
+<textarea
+  id="card-action-subtitle"
+  maxlength="500"
+  placeholder="Indications supplémentaires, précision ou petite blague…"></textarea>
       <label>Bonus (facultatif, cartes classiques uniquement)</label><input id="card-bonus" placeholder="Condition pour gagner le point bonus">
       <div>
   <label>Destinataire de la carte</label>
@@ -2509,9 +2529,14 @@ function openCardEditor(cardId){
           placeholder="Nom de la carte">
 
         <label>Action</label>
-        <textarea id="editor-action"
-          maxlength="1000"
-          placeholder="Décris précisément le défi...">${esc(c.action)}</textarea>
+<textarea id="editor-action"
+  maxlength="1000"
+  placeholder="Décris précisément le défi...">${esc(c.action)}</textarea>
+
+<label>Sous-texte (facultatif)</label>
+<textarea id="editor-action-subtitle"
+  maxlength="500"
+  placeholder="Indications supplémentaires, précision ou petite blague…">${esc(c.actionSubtitle || '')}</textarea>
 
         <div id="editor-bonus-field"
           class="${isClassic?'':'hidden'}">
@@ -2694,6 +2719,7 @@ function updateCardEditorPreview(){
   const type = $('#editor-type').value;
   const title = $('#editor-title').value.trim() || 'Titre de la carte';
   const action = $('#editor-action').value.trim() || 'Description de l’action';
+  const actionSubtitle = $('#editor-action-subtitle').value.trim();
   const bonus = $('#editor-bonus')?.value.trim() || '';
 
   const selectedPerk = preview.dataset.perkColor || '';
@@ -2736,6 +2762,7 @@ previewTarget = targetMode === 'all'
     type,
     title,
     action,
+    actionSubtitle,
     bonus,
     targetMode,
     targetId,
@@ -2817,12 +2844,14 @@ async function duplicateCard(cardId){
 async function addCard(){
   if(S.settings.started) return alert('Le paquet est verrouillé une fois la partie lancée.');
   const type=$('#card-type').value, title=$('#card-title').value.trim(), action=$('#card-action').value.trim(), bonus=$('#card-bonus').value.trim();
+const actionSubtitle = $('#card-action-subtitle').value.trim();
   if(!title || !action) return alert('Ajoute un titre et une description d’action.');
   const id=uid();
 const reservedForId=$('#card-recipient').value;
 
 let card={
   id,type,title,action,
+  actionSubtitle,
   bonus:type==='classic'?bonus:'',
   status:'available',
   holderId:'',
@@ -3392,6 +3421,7 @@ if(act==='save-card-editor'){
   const title = $('#editor-title').value.trim();
   const action = $('#editor-action').value.trim();
   const bonus = $('#editor-bonus').value.trim();
+  const actionSubtitle = $('#editor-action-subtitle').value.trim();
   const reservedForId = $('#editor-recipient').value;
 
   if(!title || !action){
@@ -3480,6 +3510,7 @@ if(act==='save-card-editor'){
     card.type = type;
     card.title = title;
     card.action = action;
+    card.actionSubtitle = actionSubtitle;
     card.bonus = type === 'classic' ? bonus : '';
 
     card.reservedForId = reservedForId;
@@ -3551,6 +3582,7 @@ appRoot.addEventListener('input',e=>{
   if([
     'editor-title',
     'editor-action',
+    'editor-action-subtitle',
     'editor-bonus',
     'editor-target-description'
   ].includes(e.target.id)){
