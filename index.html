@@ -3185,24 +3185,54 @@ async function reassignClassicCard(playerId) {
     if (!oldTargetId || !s.roster[oldTargetId] || s.roster[oldTargetId].alive === false)
       throw Error("La cible actuelle est introuvable.");
 
-    if (newTargetId !== oldTargetId) {
-      const predecessorId = Object.keys(targets).find(id =>
-        id !== playerId && targets[id] === newTargetId
-      );
+    
+if (newTargetId === playerId) {
+  throw Error("Un joueur ne peut pas être sa propre cible.");
+}
 
-      if (!predecessorId)
-        throw Error("Impossible de préserver la boucle des cibles.");
+if (newTargetId !== oldTargetId) {
+  const activeIds = Object.keys(s.roster).filter(id =>
+    s.roster[id].registered && s.roster[id].alive !== false
+  );
 
-      // Échanger les deux destinations pour conserver une boucle unique.
-      targets[predecessorId] = oldTargetId;
-      targets[playerId] = newTargetId;
+  const predecessorId = activeIds.find(id =>
+    targets[id] === newTargetId
+  );
 
-      const predecessor = s.roster[predecessorId];
-      const predecessorCard = s.cards[predecessor?.classicCardId];
+  const oldPredecessorId = activeIds.find(id =>
+    targets[id] === playerId
+  );
 
-      if (predecessorCard && predecessorCard.status === 'assigned')
-        predecessorCard.targetId = oldTargetId;
+  if (
+    !predecessorId ||
+    !oldPredecessorId ||
+    predecessorId === oldPredecessorId
+  ) {
+    throw Error("Impossible de préserver la boucle des cibles.");
+  }
+
+  // Réorganiser la boucle sans créer de sous-boucle.
+  // P -> B, Q -> P et R -> A.
+  targets[predecessorId] = playerId;
+  targets[oldPredecessorId] = oldTargetId;
+  targets[playerId] = newTargetId;
+
+  // Synchroniser les cartes classiques des trois joueurs concernés.
+  [
+    [playerId, newTargetId],
+    [predecessorId, playerId],
+    [oldPredecessorId, oldTargetId]
+  ].forEach(([holderId, targetId]) => {
+    const holder = s.roster[holderId];
+    const holderCard = s.cards[holder?.classicCardId];
+
+    if (holderCard && holderCard.status === 'assigned') {
+      holderCard.targetId = targetId;
+      holderCard.targetMode = 'manual';
     }
+  });
+}
+
 
     s.settings.targetByPlayer = targets;
 
