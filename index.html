@@ -1238,7 +1238,7 @@ function cardHTML(c,p){
   (c.type==='classic'
     ? (S.roster[c.targetId]?.name || 'Cible à définir')
     : c.targetMode==='all'
-      ? 'Tout le monde'
+      ? 'N'importe qui'
       : c.targetMode==='custom'
         ? (c.targetDescription || 'Catégorie personnalisée')
         : (c.targetIds||[])
@@ -1656,7 +1656,7 @@ const cardsList = cards.map(c => {
     ? (S.roster[c.targetId]?.name ||
       (c.targetMode==='random'?'Aléatoire':'À définir'))
     : c.targetMode==='all'
-      ? 'Tout le monde'
+      ? 'N'importe qui'
       : `${(c.targetIds||[]).length} personne(s)`;
 
   return `<div class="rowitem">
@@ -1768,7 +1768,7 @@ return `
 <div id="special-target-fields" class="hidden">
   <label>Cible de la carte spéciale</label>
   <select id="special-target-mode">
-    <option value="all">Tout le monde</option>
+    <option value="all">N'importe qui</option>
     <option value="group">Groupe sélectionné</option>
     <option value="custom">Catégorie personnalisée</option>
   </select>
@@ -2731,7 +2731,7 @@ function openCardEditor(cardId){
           <select id="editor-special-mode">
             <option value="all"
               ${c.targetMode==='all'?'selected':''}>
-              Tout le monde
+              N'importe qui
             </option>
             <option value="group"
               ${c.targetMode==='group'?'selected':''}>
@@ -2903,7 +2903,7 @@ targetIds = targetMode === 'group'
 const description = $('#editor-target-description')?.value.trim() || '';
 
 previewTarget = targetMode === 'all'
-  ? 'Tout le monde'
+  ? 'N'importe qui'
   : targetMode === 'custom'
     ? description || 'Catégorie personnalisée'
     : targetIds.map(id=>S.roster[id]?.name || '').filter(Boolean).join(', ') || 'Groupe à définir';
