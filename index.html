@@ -1396,7 +1396,11 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
       `
   }
 
-  <div class="btnrow"></div>
+   <div class="btnrow">
+     <button class="secondary" data-do="dismiss-special-notice">
+       Fermer
+     </button>
+   </div>
 `;
   appRoot.prepend(node);
 
