@@ -795,6 +795,7 @@ const ADMIN_PIN = '07302312';
 const BASE_POINTS = 1;
 const BONUS_POINTS = 1;
 const SPECIAL_POINTS = 2;
+const DANCE_PARTNER_CARD_TITLE = "There's murder on the dancefloor...";
 const SPECIAL_CHANCE = 2/12; // deux cases spéciales sur douze
 const PERK_THRESHOLDS = {
   nameColor: 2,
@@ -1361,7 +1362,11 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
     lastSpecialNoticeAnimationId = notice.id;
   }
 
-  const icon = notice.type === 'star' ? '⭐' : '💀';
+  const icon = notice.type === 'dancePartnerChange'
+  ? '💃'
+  : notice.type === 'star'
+    ? '⭐'
+    : '💀';
 
   const node = document.createElement('div');
 
@@ -1369,26 +1374,30 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
     'special-transfer-notice' + (animate ? ' animate' : '');
 
   node.innerHTML = `
-    <span class="special-transfer-icon">${icon}</span>
+  <span class="special-transfer-icon">${icon}</span>
 
-    <strong>Une carte spéciale vient d'arriver !</strong>
+  ${
+    notice.message
+      ? `<strong>${esc(notice.message)}</strong>`
+      : `
+        <strong>Une carte spéciale vient d'arriver !</strong>
 
-    ${esc(notice.title)}
+        ${esc(notice.title)}
 
-    <p>
-      Un joueur vient d'être éliminé et sa carte spéciale
-      t'a été transmise !
-    </p>
+        <p>
+          Un joueur vient d'être éliminé et sa carte spéciale
+          t'a été transmise !
+        </p>
 
-    <p>
-      Tu peux maintenant découvrir ton nouveau défi
-      dans ton espace de jeu.
-    </p>
+        <p>
+          Tu peux maintenant découvrir ton nouveau défi
+          dans ton espace de jeu.
+        </p>
+      `
+  }
 
-    <div class="btnrow">
-    </div>
-  `;
-
+  <div class="btnrow"></div>
+`;
   appRoot.prepend(node);
 
 } else if(liveToast && !r.startsWith('admin')) {
@@ -2132,6 +2141,63 @@ if(takeSpecial){
 
   p.specialCardId = special.id;
   p.specialReceived = true;
+  // CARTE SPÉCIALE EN DUO : THERE'S MURDER ON THE DANCEFLOOR
+
+if (special.title === DANCE_PARTNER_CARD_TITLE) {
+
+  // Chercher un autre joueur qui n'a jamais reçu de carte spéciale.
+  const eligiblePartners = Object.entries(s.roster).filter(([id, player]) =>
+    id !== meId &&
+    player.registered &&
+    player.alive !== false &&
+    !player.specialReceived &&
+    !player.specialCardId
+  );
+
+  if (eligiblePartners.length > 0) {
+
+    const [partnerId, partner] = pick(eligiblePartners);
+
+    // Identifiant commun aux deux cartes.
+    const dancePairId = uid();
+
+    special.dancePairId = dancePairId;
+
+    // Créer une copie indépendante de la carte originale.
+    const copyId = uid();
+
+    const copy = {
+      ...JSON.parse(JSON.stringify(special)),
+      id: copyId,
+      status: 'assigned',
+      holderId: partnerId,
+      token: uid(),
+      reservedForId: '',
+      dancePairId
+    };
+
+    s.cards[copyId] = copy;
+
+    // Attribuer la copie au second joueur.
+    partner.specialCardId = copyId;
+    partner.specialReceived = true;
+
+    addLog(s, {
+      text:
+        `${p.nickname || p.name} et ${partner.nickname || partner.name} ` +
+        `sont désormais partenaires de danse.`
+    });
+
+  } else {
+
+    addLog(s, {
+      text:
+        `Impossible de distribuer la copie de "${special.title}" : ` +
+        `aucun partenaire éligible.`
+    });
+
+  }
+}
 }
     
 
@@ -2290,8 +2356,38 @@ if(victim.specialCardId){
         type: oldSpecial.type,
         title: oldSpecial.title,
         createdAt: Date.now(),
+        dismissed: false,
+      };
+
+    // NOTIFIER LE PARTENAIRE DE DANSE RESTANT
+
+if (oldSpecial.dancePairId) {
+
+  // Retrouver l'autre carte de la paire.
+  const partnerCard = Object.values(s.cards).find(card =>
+    card.id !== oldSpecial.id &&
+    card.dancePairId === oldSpecial.dancePairId &&
+    card.status === 'assigned'
+  );
+
+  if (partnerCard) {
+
+    const partnerHolder = s.roster[partnerCard.holderId];
+
+    if (partnerHolder && partnerHolder.alive !== false) {
+
+      partnerHolder.specialNotice = {
+        id: uid(),
+        type: 'dancePartnerChange',
+        title: oldSpecial.title,
+        message: "There's murder on the dancefloor, ton partenaire de danse a changé...",
+        createdAt: Date.now(),
         dismissed: false
       };
+
+    }
+  }
+}
 
       transferredSpecial = recipient.nickname || recipient.name;
 
