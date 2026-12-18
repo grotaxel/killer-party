@@ -697,8 +697,28 @@
 /* ===== ÉDITEUR DE CARTES ===== */
 
 .card-editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
   width: 100%;
-  margin: 14px 0;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: max(18px, env(safe-area-inset-top)) 14px 24px;
+  overflow-y: auto;
+  background: #000b;
+}
+
+.card-editor-overlay > .card-editor-toggle,
+.card-editor-overlay > .card-editor-content {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 620px;
 }
 
 .card-editor-toggle {
@@ -741,7 +761,9 @@
 
 .card-editor-content-inner {
   min-height: 0;
-  overflow: hidden;
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .card-editor {
