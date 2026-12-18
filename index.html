@@ -699,17 +699,15 @@
   border: 2px solid #edcfff;
   box-shadow: 0 0 22px #bb79ff66;
 }
-/* ===== ÉDITEUR DE CARTES ===== */
+/* ===== ÉDITEUR DE CARTES : FENÊTRE CLASSIQUE ===== */
 
 .card-editor-overlay {
   position: fixed;
   inset: 0;
   z-index: 10000;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0;
+  align-items: flex-start;
+  justify-content: center;
   width: 100%;
   height: 100%;
   height: 100dvh;
@@ -719,60 +717,10 @@
   background: #000b;
 }
 
-.card-editor-overlay > .card-editor-toggle,
-.card-editor-overlay > .card-editor-content {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: 620px;
-}
-
-.card-editor-toggle {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 18px;
-  border: 1px solid #59617b;
-  border-radius: 12px;
-  background: linear-gradient(145deg,#242a3a,#171b27);
-  color: white;
-  cursor: pointer;
-  font-size: 15px;
-}
-
-.card-editor-toggle-label {
-  font-weight: 800;
-}
-
-.card-editor-toggle-icon {
-  transition: transform .25s ease;
-}
-
-.card-editor-overlay.is-open .card-editor-toggle-icon {
-  transform: rotate(180deg);
-}
-
-.card-editor-content {
-  display: none;
-  width: 100%;
-  max-height: calc(100dvh - 112px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.card-editor-overlay.is-open .card-editor-content {
-  display: block;
-}
-
-.card-editor-content-inner {
-  min-height: 0;
-  width: 100%;
-}
-
 .card-editor {
   width: 100%;
   max-width: 620px;
-  margin: 10px auto 0;
+  margin: 0 auto;
   background: linear-gradient(145deg,#242a3a,#171b27);
   border: 1px solid #59617b;
   border-radius: 20px;
@@ -825,6 +773,40 @@
     padding: 15px;
   }
 }
+
+/* ===== PAQUET DE CARTES : PANNEAU DÉROULANT ===== */
+
+.deck-accordion-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.deck-accordion-icon {
+  transition: transform .2s ease;
+}
+
+.deck-accordion.is-open .deck-accordion-icon {
+  transform: rotate(180deg);
+}
+
+.deck-accordion-content {
+  display: none;
+}
+
+.deck-accordion.is-open .deck-accordion-content {
+  display: block;
+}
+
 /* ===== APERÇU RÉEL DES CARTES ===== */
 
 #editor-card-render {
@@ -2095,7 +2077,13 @@ return `
   </section>
   </section>
     <section class="panel"><h2>4. Classement et journal</h2><table class="table"><tr><th>Joueur</th><th>Statut</th><th>Points</th></tr>${rankPlayers().map(p=>`<tr><td>${esc(p.nickname||p.name)}<div class="tiny">${esc(p.name)}</div></td><td>${p.alive===false?'Éliminé':p.registered?'En jeu':'Non inscrit'}</td><td>${p.points||0}</td></tr>`).join('')}</table><h3>Historique</h3>${log}</section>
-    <section class="panel"><h2>5. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
+    <section class="panel deck-accordion" id="deck-accordion">
+      <button type="button" class="deck-accordion-toggle" data-do="toggle-deck-panel"
+        aria-expanded="false" aria-controls="deck-accordion-content">
+        <span>5. Paquet de cartes</span>
+        <span class="deck-accordion-icon" aria-hidden="true">⌄</span>
+      </button>
+      <div class="deck-accordion-content" id="deck-accordion-content"><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
       <label>Type de carte</label><select id="card-type"><option value="classic">Classique</option><option value="star">Étoile ⭐</option><option value="skull">Tête de mort 💀</option></select>
       <label>Titre / nom court</label><input id="card-title" placeholder="Ex. Le toast improbable">
       <label>Action</label>
@@ -2153,6 +2141,7 @@ return `
       <div class="tiny">${classic.length} classiques · ${specials.filter(c=>c.type==='star').length} étoiles · ${specials.filter(c=>c.type==='skull').length} têtes de mort</div>
       ${cardsHtml}
       <button class="secondary full" data-do="random-targets">Attribuer aléatoirement les cibles des cartes classiques</button>
+      </div>
     </section>
     <p class="foot">Killer Party V2 · prototype privé</p>`;
 }
@@ -2966,22 +2955,7 @@ function openCardEditor(cardId){
 
   appRoot.insertAdjacentHTML('beforeend', `
     <div class="card-editor-overlay" id="card-editor-overlay">
-
-  <button type="button"
-    class="card-editor-toggle"
-    data-do="toggle-card-editor"
-    aria-expanded="false"
-    aria-controls="card-editor-content">
-
-    <span class="card-editor-toggle-label">Éditeur de cartes</span>
-    <span class="card-editor-toggle-icon" aria-hidden="true">⌄</span>
-
-  </button>
-
-  <div class="card-editor-content" id="card-editor-content">
-    <div class="card-editor-content-inner">
-
-            <section class="card-editor">
+      <section class="card-editor">
 
         <div class="card-editor-header">
           <div>
@@ -3161,8 +3135,6 @@ function openCardEditor(cardId){
 
       </section>
     </div>
-  </div>
-</div>
   `);
 
   updateCardEditorFields();
@@ -4108,12 +4080,12 @@ if(act==='preview-perk-card'){
   }
 
 }
-if(act==='toggle-card-editor'){
-  const editor = document.getElementById('card-editor-overlay');
-  const toggle = editor?.querySelector('.card-editor-toggle');
+if(act==='toggle-deck-panel'){
+  const panel = document.getElementById('deck-accordion');
+  const toggle = panel?.querySelector('.deck-accordion-toggle');
 
-  if(editor && toggle){
-    const isOpen = editor.classList.toggle('is-open');
+  if(panel && toggle){
+    const isOpen = panel.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(isOpen));
   }
 }
