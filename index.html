@@ -2087,9 +2087,6 @@ return `
     encore en jeu. Le message apparaît uniquement dans leur application
     si celle-ci est ouverte.
   </div>
-</section>
-      <div class="notice">Cette première version affiche les messages dans l’application. Elle ne réveille pas un téléphone dont le navigateur est fermé. Le push système pourra être ajouté séparément.</div>
-    </section>
     <section class="panel"><h2>4. Classement et journal</h2><table class="table"><tr><th>Joueur</th><th>Statut</th><th>Points</th></tr>${rankPlayers().map(p=>`<tr><td>${esc(p.nickname||p.name)}<div class="tiny">${esc(p.name)}</div></td><td>${p.alive===false?'Éliminé':p.registered?'En jeu':'Non inscrit'}</td><td>${p.points||0}</td></tr>`).join('')}</table><h3>Historique</h3>${log}</section>
     <section class="panel"><h2>5. Paquet de cartes</h2><p class="muted">Chaque carte a son propre identifiant et ne peut être attribuée qu’une seule fois. Prévois au moins une carte classique par joueur.</p>
       <label>Type de carte</label><select id="card-type"><option value="classic">Classique</option><option value="star">Étoile ⭐</option><option value="skull">Tête de mort 💀</option></select>
