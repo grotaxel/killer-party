@@ -1814,7 +1814,7 @@ function homeView(){
   return registrationView();
 }
   if(S.settings.over) return endView();
-  if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ Éliminé(e) ☠️</h1><p>Tu peux maintenant profiter de la soirée sans danger 😏🍹</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
+  if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ ${genderText('{Éliminé|Éliminée}',p)} ☠️</h1><p>Tu peux maintenant profiter de la soirée sans danger 😏🍹</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
   if(pendingPerk(p)){
   return perkView(p);
 }
