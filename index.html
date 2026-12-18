@@ -322,6 +322,30 @@
   background: linear-gradient(135deg, #f5d98e, #dcae50);
   box-shadow: 0 12px 35px #0008;
 }
+/* ===== NOTIFICATION : NOUVEAU JOUEUR ===== */
+
+.target-change-notice {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 2px solid #ff647c;
+  border-radius: 17px;
+  color: #fff;
+  background: linear-gradient(135deg,#a92743,#651426);
+  box-shadow: 0 12px 35px #0008;
+}
+
+.target-change-notice strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+
+.target-change-notice.animate {
+  animation: specialCardArrival .9s cubic-bezier(.2,.8,.2,1) both;
+}  
 
 .special-transfer-notice.animate {
   animation: specialCardArrival .9s cubic-bezier(.2,.8,.2,1) both;
@@ -879,6 +903,7 @@ let liveToast = null;
 const pageOpenedAt = Date.now();
 let latestMessageId = '';
 let lastSpecialNoticeAnimationId = '';
+let lastTargetNoticeAnimationId = '';
 
 const defaults = () => ({
   settings:{started:false,over:null,createdAt:Date.now()},
@@ -1360,14 +1385,39 @@ function render(){
   const parts = r.split('/');
    if(r==='admin') appRoot.innerHTML = adminView();
 else if(r==='edit-profile') appRoot.innerHTML = profileEditView();
+else if(r==='join') appRoot.innerHTML = lateRegistrationView();  
 else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='q' && parts[1]) appRoot.innerHTML = scanView(parts[1],'classic');
   else if(parts[0]==='s' && parts[1]) appRoot.innerHTML = scanView(parts[1],'special');
   else appRoot.innerHTML = homeView();
   const player = myPlayer();
 const notice = player?.specialNotice;
+const targetNotice = player?.targetChangeNotice;
 
-if(notice && !notice.dismissed && !r.startsWith('admin')){
+if(targetNotice && !targetNotice.dismissed && !r.startsWith('admin')){
+
+  const animate = targetNotice.id !== lastTargetNoticeAnimationId;
+
+  if(animate) {
+    lastTargetNoticeAnimationId = targetNotice.id;
+  }
+
+  const node = document.createElement('div');
+  node.className = 'target-change-notice' + (animate ? ' animate' : '');
+
+  node.innerHTML = `
+    <strong>⚠️ Nouvelle cible !</strong>
+    <p>${esc(targetNotice.message)}</p>
+    <div class="btnrow">
+      <button class="secondary" data-do="dismiss-target-change-notice">
+        Fermer
+      </button>
+    </div>
+  `;
+
+  appRoot.prepend(node);
+
+} else if(notice && !notice.dismissed && !r.startsWith('admin')){
 
   const animate = notice.id !== lastSpecialNoticeAnimationId;
 
@@ -1441,7 +1491,192 @@ if(notice && !notice.dismissed && !r.startsWith('admin')){
 
   appRoot.prepend(node);
 }
+  
   createQrs();
+}
+function lateRegistrationView(){
+  if(!S.settings.started || S.settings.over) {
+    return homeView();
+  }
+
+  return `
+    <div class="brand">Killer Party · Inscription</div>
+    <h1>Bienvenue dans la partie !</h1>
+    <p class="muted">
+      Renseigne tes informations pour rejoindre les joueurs encore en lice.
+    </p>
+
+    <section class="panel">
+      <label>Ton nom</label>
+      <input id="late-join-name"
+        maxlength="40"
+        placeholder="Ton prénom">
+
+      <label>Ton pseudo</label>
+      <input id="late-join-nick"
+        maxlength="30"
+        placeholder="Ton pseudo dans le jeu">
+
+      <label>Genre d’affichage</label>
+      <select id="late-join-gender">
+        <option value="f">Féminin</option>
+        <option value="m">Masculin</option>
+        <option value="x">Neutre / autre</option>
+      </select>
+
+      <button class="full good" data-do="register-late-player">
+        Valider et rejoindre la partie
+      </button>
+
+      <button class="secondary full" data-do="home">
+        Annuler
+      </button>
+    </section>
+  `;
+}
+
+async function registerLatePlayer(){
+  const name = $('#late-join-name')?.value.trim();
+  const nickname = $('#late-join-nick')?.value.trim();
+  const gender = $('#late-join-gender')?.value || 'x';
+
+  if(!name) return alert('Entre ton nom.');
+
+  const newId = uid();
+
+  const r = await transact(s => {
+    if(!s.settings.started || s.settings.over) {
+      throw Error('La partie n’est plus ouverte aux inscriptions.');
+    }
+
+    const aliveIds = Object.entries(s.roster)
+      .filter(([,p]) => p.registered && p.alive !== false)
+      .map(([id]) => id);
+
+    if(aliveIds.length < 2) {
+      throw Error('Il ne reste pas assez de joueurs pour rejoindre la partie.');
+    }
+
+    if(aliveIds.length >= 25) {
+      throw Error('La limite de 25 joueurs est atteinte.');
+    }
+
+    const targetByPlayer = s.settings.targetByPlayer || {};
+    const cardByPlayer = s.settings.cardByPlayer || {};
+
+    // Vérifier que la tour actuelle est une boucle complète
+    // et que toutes les cibles sont encore vivantes.
+    const incoming = new Map();
+
+    for(const id of aliveIds) {
+      const targetId = targetByPlayer[id];
+
+      if(!targetId || !aliveIds.includes(targetId) || targetId === id) {
+        throw Error('La tour des cibles comporte une anomalie. Inscription annulée.');
+      }
+
+      incoming.set(targetId, (incoming.get(targetId) || 0) + 1);
+    }
+
+    if(aliveIds.some(id => incoming.get(id) !== 1)) {
+      throw Error('La tour des cibles n’est pas cohérente. Inscription annulée.');
+    }
+
+    const visited = new Set();
+    let current = aliveIds[0];
+
+    while(!visited.has(current)) {
+      visited.add(current);
+      current = targetByPlayer[current];
+    }
+
+    if(current !== aliveIds[0] || visited.size !== aliveIds.length) {
+      throw Error('La tour des cibles ne forme pas une boucle unique.');
+    }
+
+    // Trouver une carte classique réellement disponible.
+    const allocatedCards = new Set(Object.values(cardByPlayer));
+
+    const availableCards = Object.values(s.cards).filter(card =>
+      card.type === 'classic' &&
+      card.status === 'available' &&
+      !card.reservedForId &&
+      !allocatedCards.has(card.id)
+    );
+
+    if(!availableCards.length) {
+      throw Error('Il ne reste aucune carte classique disponible.');
+    }
+
+    // Choisir un joueur dont la cible sera remplacée.
+    const predecessorId = pick(aliveIds);
+    const oldTargetId = targetByPlayer[predecessorId];
+
+    // Vérifier la carte du joueur dont la cible va changer.
+    const predecessorCardId = cardByPlayer[predecessorId];
+    const predecessorCard = s.cards[predecessorCardId];
+
+    if(!predecessorCard) {
+      throw Error('Carte du joueur précédent introuvable.');
+    }
+
+    const newCard = pick(availableCards);
+
+    // Créer le nouveau joueur.
+    s.roster[newId] = {
+      name,
+      nickname: nickname || name,
+      gender,
+      registered: true,
+      alive: true,
+      points: 0,
+      qrToken: '',
+      specialReceived: false,
+      eliminations: 0,
+      lastPlayerMessageAt: 0
+    };
+
+    // Insérer le nouveau joueur dans la boucle :
+    // prédécesseur -> nouveau joueur -> ancienne cible.
+    targetByPlayer[predecessorId] = newId;
+    targetByPlayer[newId] = oldTargetId;
+
+    s.settings.targetByPlayer = targetByPlayer;
+
+    // Réserver une carte classique au nouveau joueur.
+    cardByPlayer[newId] = newCard.id;
+    s.settings.cardByPlayer = cardByPlayer;
+
+    newCard.targetId = oldTargetId;
+    newCard.targetMode = 'manual';
+
+    // Mettre à jour la cible du joueur précédent.
+    predecessorCard.targetId = newId;
+    predecessorCard.targetMode = 'manual';
+
+    // Prévenir le joueur dont la cible vient de changer.
+    s.roster[predecessorId].targetChangeNotice = {
+      id: uid(),
+      message: 'Un nouveau joueur a rejoint la partie, ta cible a peut-être changé !',
+      dismissed: false,
+      createdAt: Date.now()
+    };
+
+    // Informer le maître du jeu.
+    addLog(s, {
+      text: `${nickname || name} a rejoint la partie.`
+    });
+
+    return {ok:true};
+  });
+
+  if(r.err) return alert(r.err);
+
+  meId = newId;
+  localStorage.setItem('kp2_player', newId);
+
+  location.hash = '#/';
+  render();
 }
 
 function registrationView(){
@@ -1502,7 +1737,25 @@ function rulesView(p){
 
 function homeView(){
   const p = myPlayer();
-  if(!p) return registrationView();
+  if(!p) {
+  if(S.settings.started && !S.settings.over) {
+    return `
+      <div class="brand">Killer Party</div>
+      <section class="panel center">
+        <h1>Une partie est déjà en cours !</h1>
+        <p class="muted">
+          Tu peux encore rejoindre les participants.
+          Attention, ta cible sera attribuée immédiatement.
+        </p>
+        <button class="full good" data-do="join-running-game">
+          Rejoindre la partie
+        </button>
+      </section>
+    `;
+  }
+
+  return registrationView();
+}
   if(S.settings.over) return endView();
   if(p.alive===false) return `<div class="brand">Killer Party</div><section class="panel danger center"><h1>☠️ Éliminé(e) ☠️</h1><p>Tu peux maintenant profiter de la soirée sans danger 😏🍹</p><p class="muted">Score : ${p.points||0} point(s)</p></section>`;
   if(pendingPerk(p)){
@@ -3608,6 +3861,13 @@ appRoot.addEventListener('click', async event=>{
   if(S.settings.started) return alert('La partie a déjà commencé.');
   location.hash='#/edit-profile';
 }
+  if(act==='join-running-game'){
+  if(!S.settings.started || S.settings.over) {
+    return alert('Aucune partie en cours à rejoindre.');
+  }
+  location.hash = '#/join';
+  return;
+}
   if(act==='save-profile'){
   const nick = $('#edit-nick')?.value.trim();
   const gender = $('#edit-gender')?.value;
@@ -3628,6 +3888,10 @@ appRoot.addEventListener('click', async event=>{
   location.hash='#/';
 }
   if(act==='register') await registerPlayer();
+  if(act==='register-late-player') {
+  await registerLatePlayer();
+  return;
+}
   if(act==='draw') await drawCard();
   if(act==='capture') await capture(b.dataset.victim,b.dataset.token);
   if(act==='confirm-special') await confirmSpecial(b.dataset.card,b.dataset.holder,b.dataset.token);
@@ -3742,6 +4006,12 @@ if(act==='send-player-message'){
   if(act==='dismiss-special-notice'){
   update(
     ref(db, ROOT_PATH+'/roster/'+meId+'/specialNotice'),
+    {dismissed:true}
+  ).catch(err => alert(err.message));
+}
+  if(act==='dismiss-target-change-notice'){
+  update(
+    ref(db, ROOT_PATH+'/roster/'+meId+'/targetChangeNotice'),
     {dismissed:true}
   ).catch(err => alert(err.message));
 }
