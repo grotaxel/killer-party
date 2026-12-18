@@ -2505,14 +2505,24 @@ if(takeSpecial){
 
 if (special.title === DANCE_PARTNER_CARD_TITLE) {
 
-  // Chercher un autre joueur qui n'a jamais reçu de carte spéciale.
-  const eligiblePartners = Object.entries(s.roster).filter(([id, player]) =>
-    id !== meId &&
-    player.registered &&
-    player.alive !== false &&
-    !player.specialReceived &&
-    !player.specialCardId
-  );
+  // Chercher un autre joueur qui n'a jamais reçu de carte spéciale
+  // et qui ne possède pas déjà une carte spéciale pré-attribuée.
+  const eligiblePartners = Object.entries(s.roster).filter(([id, player]) => {
+    const hasReservedSpecial = Object.values(s.cards).some(card =>
+      card.type !== 'classic' &&
+      card.status === 'available' &&
+      card.reservedForId === id
+    );
+
+    return (
+      id !== meId &&
+      player.registered &&
+      player.alive !== false &&
+      !player.specialReceived &&
+      !player.specialCardId &&
+      !hasReservedSpecial
+    );
+  });
 
   if (eligiblePartners.length > 0) {
 
