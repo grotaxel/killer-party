@@ -699,7 +699,7 @@
 .card-editor-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 10000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -748,22 +748,20 @@
 }
 
 .card-editor-content {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows .3s ease, opacity .25s ease;
+  display: none;
+  width: 100%;
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .card-editor-overlay.is-open .card-editor-content {
-  grid-template-rows: 1fr;
-  opacity: 1;
+  display: block;
 }
 
 .card-editor-content-inner {
   min-height: 0;
-  max-height: calc(100dvh - 112px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  width: 100%;
 }
 
 .card-editor {
