@@ -1888,7 +1888,7 @@ ${(p.eliminations || 0) >= 8 && p.perk8Seen ? `
 function endView(){
   const rk=rankPlayers(), alive=rk.filter(p=>p.alive!==false && p.classicCardId), top=rk.length?(rk[0].points||0):0;
   const winners = S.settings.over.why==='last' ? rk.filter(p=>p.id===S.settings.over.winner) : (top ? rk.filter(p=>(p.points||0)===top) : []);
-  return `<div class="brand">Killer Party</div><h1>Fin de la partie</h1><section class="panel center"><h2>${winners.length===0?'Partie terminée':winners.length>1?'Égalité !':`🏆 ${esc(winners[0].nickname||winners[0].name)} gagne !`}</h2><p class="muted">${S.settings.over.why==='last'?'Dernier joueur encore en jeu.':'Classement final aux points.'}</p></section><section class="panel"><h2>Classement</h2>${rk.map((p,i)=>`<div class="rowitem rowhead"><span>${i+1}. ${esc(p.nickname||p.name)}</span><strong>${p.points||0} pt(s)</strong></div>`).join('')}</section>`;
+  return `<div class="brand">Killer Party</div><h1>Fin de la partie</h1><section class="panel center"><h2>${winners.length===0?'Partie terminée':winners.length>1?'Égalité !':`🏆 ${esc(winners[0].nickname||winners[0].name)} gagne, c'est un maître de la manipulation !`}</h2><p class="muted">${S.settings.over.why==='last'?'Dernier joueur encore en jeu.':'Classement final aux points.'}</p></section><section class="panel"><h2>Classement</h2>${rk.map((p,i)=>`<div class="rowitem rowhead"><span>${i+1}. ${esc(p.nickname||p.name)}</span><strong>${p.points||0} pt(s)</strong></div>`).join('')}</section>`;
 }
 
 function scanView(token,kind){
