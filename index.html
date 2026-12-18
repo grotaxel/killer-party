@@ -1918,7 +1918,7 @@ if(!allowed) return `<section class="panel danger">
   <h1>Tu n’es pas dans les cibles de cette carte.</h1>
   <a class="button secondary full" href="#/">Retour</a>
 </section>`;
-  return `<div class="brand">Validation d’une carte spéciale</div><section class="panel special"><h1>Tu confirmes ?</h1><p><strong>${esc(holder.nickname||holder.name)}</strong> indique avoir réussi cette carte sur toi.</p>${cardHTML(card,holder)}<p class="muted">En confirmant, tu valides la carte et lui attribues ${SPECIAL_POINTS} points.</p><button class="full good" data-do="confirm-special" data-card="${esc(card.id)}" data-holder="${esc(holder.id)}" data-token="${esc(token)}">Confirmer (+${SPECIAL_POINTS} points)</button></section>`;
+  return `<div class="brand">Validation d’une carte spéciale</div><section class="panel special"><h1>Tu confirmes ?</h1><p><strong>${esc(holder.nickname||holder.name)}</strong> indique avoir réussi cette action spéciale sur toi.</p>${cardHTML(card,holder)}<p class="muted">En confirmant, tu valides la carte et lui attribues ${SPECIAL_POINTS} points.</p><button class="full good" data-do="confirm-special" data-card="${esc(card.id)}" data-holder="${esc(holder.id)}" data-token="${esc(token)}">Confirmer (+${SPECIAL_POINTS} points)</button></section>`;
 }
 
 function adminView(){
