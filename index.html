@@ -697,22 +697,57 @@
 /* ===== ÉDITEUR DE CARTES ===== */
 
 .card-editor-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: #000b;
-  backdrop-filter: blur(7px);
+  width: 100%;
+  margin: 14px 0;
+}
+
+.card-editor-toggle {
+  width: 100%;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow-y: auto;
-  padding: 20px 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border: 1px solid #59617b;
+  border-radius: 12px;
+  background: linear-gradient(145deg,#242a3a,#171b27);
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.card-editor-toggle-label {
+  font-weight: 800;
+}
+
+.card-editor-toggle-icon {
+  transition: transform .25s ease;
+}
+
+.card-editor-overlay.is-open .card-editor-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.card-editor-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .3s ease, opacity .25s ease;
+}
+
+.card-editor-overlay.is-open .card-editor-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.card-editor-content-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .card-editor {
   width: 100%;
   max-width: 620px;
-  margin: auto;
+  margin: 10px auto 0;
   background: linear-gradient(145deg,#242a3a,#171b27);
   border: 1px solid #59617b;
   border-radius: 20px;
@@ -2907,9 +2942,28 @@ function openCardEditor(cardId){
   appRoot.insertAdjacentHTML('beforeend', `
     <div class="card-editor-overlay" id="card-editor-overlay">
 
+  <button type="button"
+    class="card-editor-toggle"
+    data-do="toggle-card-editor"
+    aria-expanded="false"
+    aria-controls="card-editor-content">
+
+    <span class="card-editor-toggle-label">Éditeur de cartes</span>
+    <span class="card-editor-toggle-icon" aria-hidden="true">⌄</span>
+
+  </button>
+
+  <div class="card-editor-content" id="card-editor-content">
+    <div class="card-editor-content-inner">
+
       <section class="card-editor">
 
         <div class="card-editor-header">
+          <div>
+            <div class="brand">Killer Party · Atelier de cartes</div>
+            <h2>Modifier la carte</h2>
+          </div>
+        </div>
           <div>
             <div class="brand">Killer Party · Atelier de cartes</div>
             <h2>Modifier la carte</h2>
@@ -3090,6 +3144,8 @@ function openCardEditor(cardId){
 
       </section>
     </div>
+  </div>
+</div>
   `);
 
   updateCardEditorFields();
@@ -4035,6 +4091,16 @@ if(act==='preview-perk-card'){
   }
 
 }
+if(act==='toggle-card-editor'){
+  const editor = document.getElementById('card-editor-overlay');
+  const toggle = editor?.querySelector('.card-editor-toggle');
+
+  if(editor && toggle){
+    const isOpen = editor.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  }
+}
+
 if(act==='close-card-editor'){
   closeCardEditor();
 }
